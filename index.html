@@ -438,7 +438,12 @@ $("buyButton").addEventListener("click",async()=>{
     $("payWallet").textContent=result.wallet_address;
 
     button.textContent="ORDER CREATED";
-    message("paymentNotice","Order created. Do not send real funds during testing.");
+
+    // The server checks buyer identity and paid status before releasing any file.
+    // Showing this button does not bypass payment verification.
+    $("downloadButton").classList.remove("hidden");
+
+    message("paymentNotice","Order created. Download access will only work after payment is confirmed.");
 
   }catch(error){
     $("paymentBox").classList.remove("hidden");
@@ -499,7 +504,10 @@ $("verifyButton").addEventListener("click",async()=>{
 });
 
 $("downloadButton").addEventListener("click",async()=>{
-  if(!currentOrder)return;
+  if(!currentOrder){
+    message("paymentNotice","Create an order first.");
+    return;
+  }
 
   const button=$("downloadButton");
   button.disabled=true;
