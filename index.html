@@ -175,7 +175,7 @@ h1{letter-spacing:-2px}
 <h2 id="authHeading">Welcome back.</h2>
 <p class="muted" id="authDescription">Sign in to access your account.</p>
 
-<form id="authForm">
+<form id="authForm" novalidate>
 <div id="emailGroup">
 <label>EMAIL ADDRESS</label>
 <input class="field" id="email" type="email" required autocomplete="email" placeholder="you@example.com">
@@ -286,7 +286,6 @@ function openAuth(mode) {
   $("switchMode").classList.remove("hidden");
   $("forgotButton").classList.remove("hidden");
 
-  // Restore normal form validation.
   $("email").required = true;
   $("password").required = true;
 
@@ -340,7 +339,6 @@ function openNewPassword() {
   $("emailGroup").classList.add("hidden");
   $("passwordGroup").classList.remove("hidden");
 
-  // IMPORTANT: A hidden required email field blocks form submission.
   $("email").required = false;
   $("password").required = true;
 
@@ -483,6 +481,9 @@ $("authForm").addEventListener("submit", async event => {
       button.textContent = "CREATE ACCOUNT";
     } else if (authMode === "signin") {
       button.textContent = "SIGN IN";
+    } else if (authMode === "updated") {
+      button.textContent = "PASSWORD UPDATED";
+      button.disabled = true;
     }
   }
 });
