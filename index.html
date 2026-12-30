@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,61 +10,51 @@
 body{background:#090909;color:#f4f1e9;font-family:'Space Grotesk',sans-serif}
 header{min-height:75px;padding:15px 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #242424;gap:15px;flex-wrap:wrap}
 .logo{font-size:20px;font-weight:700;letter-spacing:2px}
-.logo span{color:#ff6435}
+.logo span,h1 span{color:#ff6435}
 nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 nav a{color:#aaa;text-decoration:none;font-size:13px}
 nav a:hover{color:#ff6435}
-.nav-btn{background:#ff6435;color:#090909;border:0;padding:10px 16px;font-weight:700;font-family:inherit;cursor:pointer}
+button{font-family:inherit;cursor:pointer}
+.nav-btn,.btn{background:#ff6435;color:#090909;border:0;padding:12px 18px;font-weight:700}
+.btn:hover,.nav-btn:hover{background:#ff8059}
 .hero{padding:100px 8% 75px;background:radial-gradient(ellipse at 80% 20%,#29150d 0%,#090909 55%)}
-.tag{color:#ff6435;font-size:11px;letter-spacing:3px;margin-bottom:25px}
+.tag{color:#ff6435;font-size:11px;letter-spacing:3px;margin-bottom:20px}
 h1{font-size:clamp(43px,8vw,88px);line-height:1.02;max-width:850px;letter-spacing:-4px}
-h1 span{color:#ff6435}
 .hero p{color:#999;max-width:470px;line-height:1.8;margin-top:25px;font-size:14px}
 .section{padding:65px 8%}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:30px}
 h2{font-size:27px}
-.search{background:#151515;border:1px solid #333;padding:13px 16px;color:white;width:260px;max-width:100%;outline:none}
-.search:focus{border-color:#ff6435}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
-.filter{background:#151515;border:1px solid #292929;color:#aaa;padding:9px 17px;cursor:pointer;font-family:inherit}
-.filter.active,.filter:hover{background:#ff6435;color:#090909;border-color:#ff6435}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#111;border:1px solid #252525;transition:.25s;cursor:pointer}
-.card:hover{transform:translateY(-5px);border-color:#ff6435}
-.art{height:170px;background:linear-gradient(135deg,#24130e,#111);display:flex;align-items:center;justify-content:center;font-size:48px}
-.card-content{padding:20px}
+.card,.panel{background:#111;border:1px solid #292929;padding:22px}
+.card{cursor:pointer}
+.card:hover{border-color:#ff6435}
 .category{font-size:10px;color:#ff6435;letter-spacing:2px;text-transform:uppercase}
-.card h3{font-size:18px;margin:10px 0}
-.card p{font-size:12px;color:#888;line-height:1.6;min-height:38px}
-.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
-.price{font-size:17px;font-weight:700}
-.details{color:#ff6435;font-size:12px}
-.message{color:#999;padding:35px 0;text-align:center;line-height:1.8}
+.card h3{font-size:18px;margin:12px 0}
+.card p,.muted{font-size:13px;color:#999;line-height:1.7}
+.price{font-size:17px;font-weight:700;margin-top:15px}
+.message{color:#999;padding:25px 0;text-align:center;line-height:1.8}
 .seller{margin:35px 8% 80px;padding:55px 35px;background:#17120f;border:1px solid #4a2619;text-align:center}
-.seller h2{font-size:32px}
 .seller p{color:#999;margin:15px auto 25px;max-width:480px;line-height:1.7;font-size:13px}
-.btn{background:#ff6435;color:#090909;padding:14px 24px;border:0;font-family:inherit;font-weight:700;cursor:pointer}
-.btn:hover{background:#ff8059}
-footer{padding:30px 8%;border-top:1px solid #252525;color:#666;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+#dashboard{display:none;margin:30px 8%;padding:28px;background:#111;border:1px solid #333}
+#dashboard h2{margin-bottom:12px}
+#dashboard h3{margin:28px 0 15px}
+.field{width:100%;background:#090909;border:1px solid #333;padding:13px;color:white;font-family:inherit;margin:7px 0 16px}
+.field:focus{outline:none;border-color:#ff6435}
+label{font-size:12px;color:#aaa}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.product-row{border:1px solid #292929;padding:17px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.small-btn{background:#242424;color:white;border:1px solid #444;padding:9px 13px;margin:4px}
+.approve{background:#ff6435;color:#090909;border:0}
+.danger{color:#ff8a72}
 .overlay{display:none;position:fixed;inset:0;background:#000e;z-index:20;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
 .modal{background:#141414;border:1px solid #333;width:100%;max-width:480px;padding:30px;position:relative;margin:auto}
-.close{position:absolute;right:18px;top:12px;background:none;border:0;color:white;font-size:27px;cursor:pointer}
-.modal h2{margin:12px 0 8px}
-.muted{color:#999;font-size:13px;line-height:1.7;margin-bottom:20px}
-.field-label{display:block;color:#aaa;font-size:12px;margin:15px 0 7px}
-.field{width:100%;background:#090909;border:1px solid #333;padding:14px;color:white;font-family:inherit;outline:none}
-.field:focus{border-color:#ff6435}
-.modal .btn{width:100%;margin-top:20px}
-.switch{color:#ff6435;background:none;border:0;cursor:pointer;font-family:inherit;margin-top:18px}
+.close{position:absolute;right:18px;top:12px;background:none;border:0;color:white;font-size:27px}
+.modal h2{margin:12px 0}
+.modal .btn{width:100%;margin-top:15px}
+.switch{color:#ff6435;background:none;border:0;margin-top:18px}
 .notice{font-size:13px;line-height:1.7;margin-top:16px;color:#ff9b78;overflow-wrap:anywhere}
-.account{display:none;background:#111;border:1px solid #333;padding:25px;margin:30px 8% 0}
-.account p{color:#aaa;font-size:13px;line-height:1.8;margin-top:10px}
-.account .btn{margin-top:18px}
-#detail{display:none;position:fixed;inset:0;background:#000e;z-index:15;align-items:center;justify-content:center;padding:20px}
-.detail-box{background:#141414;border:1px solid #333;width:100%;max-width:550px;padding:30px;position:relative}
-.detail-art{font-size:65px;text-align:center;padding:35px;background:#21140f;margin:20px 0}
-.detail-box h2{margin:10px 0}
-.detail-box p{color:#999;line-height:1.8;font-size:13px;margin:15px 0}
+footer{padding:30px 8%;border-top:1px solid #252525;color:#666;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.hidden{display:none!important}
 @media(max-width:600px){
 header{padding:15px 5%}
 nav{gap:12px}
@@ -73,46 +62,92 @@ nav{gap:12px}
 h1{letter-spacing:-2px}
 .section{padding:50px 6%}
 .seller{margin:20px 6% 55px;padding:40px 20px}
-.account{margin:25px 6%}
+#dashboard{margin:20px 6%;padding:20px}
+.form-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">THE DEAD <span>DROP.</span></div>
+<div class="logo">THE DEAD <span style="color:#ff6435">DROP.</span></div>
 <nav>
 <a href="#market">MARKET</a>
 <a href="#sell">SELL</a>
-<button class="nav-btn" id="accountButton">SELLER LOGIN</button>
+<button class="nav-btn" id="accountButton">MY ACCOUNT</button>
 </nav>
 </header>
 
 <section class="hero">
 <div class="tag">THE DIGITAL UNDERGROUND</div>
 <h1>THE INTERNET HAS A <span>HIDDEN INVENTORY.</span></h1>
-<p>A new destination for discovering and trading digital goods. Independent creators. Unique digital assets. One marketplace.</p>
+<p>A destination for discovering and trading digital goods. Independent creators. Unique digital assets. One marketplace.</p>
 </section>
 
-<section class="account" id="accountPanel">
-<div class="tag">SELLER DASHBOARD</div>
-<h2 id="accountHeading">Welcome</h2>
-<p id="accountEmail"></p>
-<p>Your seller account is active. Seller tools and product publishing will be added in the next stage.</p>
-<button class="btn" id="logoutButton">SIGN OUT</button>
+<section id="dashboard">
+<div class="tag">PRIVATE ACCOUNT AREA</div>
+<h2 id="dashboardTitle">My Account</h2>
+<p class="muted" id="accountEmail"></p>
+<p class="muted" id="accountRole"></p>
+
+<div id="buyerArea" class="hidden">
+<h3>Become a seller</h3>
+<p class="muted">Activate your seller account to upload and manage digital products.</p>
+<button class="btn" id="becomeSeller">ACTIVATE SELLER ACCOUNT</button>
+</div>
+
+<div id="sellerArea" class="hidden">
+<h3>Upload a digital product</h3>
+<p class="muted">Your product will be saved as a draft. The marketplace owner must approve it before it becomes public.</p>
+
+<form id="productForm">
+<label>PRODUCT NAME</label>
+<input class="field" id="productName" maxlength="100" required placeholder="Enter product name">
+
+<label>DESCRIPTION</label>
+<textarea class="field" id="productDescription" maxlength="2000" rows="4" required placeholder="Describe your digital product"></textarea>
+
+<div class="form-grid">
+<div>
+<label>CATEGORY</label>
+<select class="field" id="productCategory" required>
+<option value="Design">Design</option>
+<option value="Software">Software</option>
+<option value="Learning">Learning</option>
+<option value="Music">Music</option>
+<option value="Other">Other</option>
+</select>
+</div>
+<div>
+<label>PRICE (USDT)</label>
+<input class="field" id="productPrice" type="number" min="0.01" step="0.01" required placeholder="10.00">
+</div>
+</div>
+
+<label>DIGITAL FILE</label>
+<input class="field" id="productFile" type="file" required>
+<p class="muted">Your uploaded file is stored privately. Buyers cannot download it yet.</p>
+<button class="btn" id="uploadButton" type="submit">UPLOAD PRODUCT</button>
+<div class="notice" id="uploadNotice"></div>
+</form>
+
+<h3>My products</h3>
+<div id="sellerProducts"></div>
+</div>
+
+<div id="adminArea" class="hidden">
+<h3>Owner control panel</h3>
+<p class="muted">Review submitted products and approve them for the public marketplace.</p>
+<div id="adminProducts"></div>
+</div>
+
+<button class="small-btn" id="logoutButton">SIGN OUT</button>
 </section>
 
 <section class="section" id="market">
 <div class="section-head">
 <h2>Explore the market.</h2>
-<input class="search" id="search" placeholder="Search products...">
-</div>
-<div class="filters">
-<button class="filter active" data-category="All">ALL</button>
-<button class="filter" data-category="Design">DESIGN</button>
-<button class="filter" data-category="Software">SOFTWARE</button>
-<button class="filter" data-category="Learning">LEARNING</button>
-<button class="filter" data-category="Music">MUSIC</button>
+<input class="field" id="search" style="max-width:260px" placeholder="Search products...">
 </div>
 <div class="grid" id="products"></div>
 <div class="message" id="status">Loading products...</div>
@@ -121,7 +156,7 @@ h1{letter-spacing:-2px}
 <section class="seller" id="sell">
 <div class="tag">FOR CREATORS</div>
 <h2>Your work deserves a marketplace.</h2>
-<p>Create your seller account and get ready to introduce your digital products to the world.</p>
+<p>Create your account, become a seller and introduce your digital products to the world.</p>
 <button class="btn" id="sellerButton">BECOME A SELLER</button>
 </section>
 
@@ -134,34 +169,17 @@ h1{letter-spacing:-2px}
 <div class="modal">
 <button class="close" id="closeAuth">×</button>
 <div class="tag">THE DEAD DROP ACCOUNT</div>
-<h2 id="authHeading">Create your account.</h2>
-<p class="muted" id="authDescription">Join the marketplace as a digital seller.</p>
-
+<h2 id="authHeading">Welcome back.</h2>
+<p class="muted" id="authDescription">Sign in to access your account.</p>
 <form id="authForm">
-<label class="field-label" for="email">EMAIL ADDRESS</label>
-<input class="field" id="email" type="email" placeholder="you@example.com" required autocomplete="email">
-
-<label class="field-label" for="password">PASSWORD</label>
-<input class="field" id="password" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
-
-<button class="btn" id="authSubmit" type="submit">CREATE ACCOUNT</button>
+<label>EMAIL ADDRESS</label>
+<input class="field" id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+<label>PASSWORD</label>
+<input class="field" id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Your password">
+<button class="btn" id="authSubmit" type="submit">SIGN IN</button>
 </form>
-
-<button class="switch" id="switchMode">Already have an account? Sign in</button>
-<div class="notice" id="authNotice" role="status"></div>
-</div>
-</div>
-
-<div id="detail">
-<div class="detail-box">
-<button class="close" id="closeDetail">×</button>
-<div class="detail-art">◈</div>
-<div class="category" id="detailCategory"></div>
-<h2 id="detailName"></h2>
-<p id="detailDescription"></p>
-<div class="price" id="detailPrice"></div>
-<br>
-<button class="btn" id="purchaseButton">PURCHASE — COMING SOON</button>
+<button class="switch" id="switchMode">New here? Create an account</button>
+<div class="notice" id="authNotice"></div>
 </div>
 </div>
 
@@ -173,36 +191,52 @@ const db = window.supabase.createClient(
 );
 
 let products = [];
-let currentCategory = "All";
-let authMode = "signup";
+let currentUser = null;
+let currentRole = null;
+let authMode = "signin";
 
-const grid = document.getElementById("products");
-const statusMessage = document.getElementById("status");
-const searchInput = document.getElementById("search");
-const authOverlay = document.getElementById("authOverlay");
-const authNotice = document.getElementById("authNotice");
+const $ = id => document.getElementById(id);
 
-function render() {
-  const search = searchInput.value.toLowerCase();
+function message(id, text) {
+  $(id).textContent = text;
+}
 
+function makeButton(text, className, callback) {
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.className = className || "small-btn";
+  button.addEventListener("click", callback);
+  return button;
+}
+
+async function loadProducts() {
+  const {data, error} = await db
+    .from("products")
+    .select("id,name,description,category,price,currency")
+    .eq("status", "published")
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    message("status", "Unable to load products. Please try again.");
+    return;
+  }
+
+  products = data || [];
+  renderProducts();
+}
+
+function renderProducts() {
+  const search = $("search").value.toLowerCase();
   const filtered = products.filter(p =>
-    (currentCategory === "All" || p.category === currentCategory) &&
-    ((p.name || "").toLowerCase().includes(search) ||
-     (p.category || "").toLowerCase().includes(search))
+    (p.name || "").toLowerCase().includes(search) ||
+    (p.category || "").toLowerCase().includes(search)
   );
 
-  grid.replaceChildren();
+  $("products").replaceChildren();
 
   filtered.forEach(p => {
     const card = document.createElement("div");
     card.className = "card";
-
-    const art = document.createElement("div");
-    art.className = "art";
-    art.textContent = "◈";
-
-    const content = document.createElement("div");
-    content.className = "card-content";
 
     const category = document.createElement("div");
     category.className = "category";
@@ -214,130 +248,76 @@ function render() {
     const description = document.createElement("p");
     description.textContent = p.description || "Digital product.";
 
-    const bottom = document.createElement("div");
-    bottom.className = "card-bottom";
-
-    const price = document.createElement("span");
+    const price = document.createElement("div");
     price.className = "price";
-    price.textContent = p.price + " " + (p.currency || "USD");
+    price.textContent = p.price + " " + (p.currency || "USDT");
 
-    const details = document.createElement("span");
-    details.className = "details";
-    details.textContent = "VIEW DETAILS →";
+    const note = document.createElement("p");
+    note.textContent = "Purchases coming soon.";
 
-    bottom.append(price, details);
-    content.append(category, name, description, bottom);
-    card.append(art, content);
-    card.addEventListener("click", () => openDetail(p));
-    grid.appendChild(card);
+    card.append(category, name, description, price, note);
+    $("products").appendChild(card);
   });
 
-  statusMessage.style.display = filtered.length ? "none" : "block";
-
-  if (!products.length) {
-    statusMessage.textContent = "No products available yet. Check back soon.";
-  } else if (!filtered.length) {
-    statusMessage.textContent = "No matching products found.";
+  $("status").style.display = filtered.length ? "none" : "block";
+  if (!filtered.length) {
+    message("status", products.length ? "No matching products found." : "No products available yet. Check back soon.");
   }
-}
-
-async function loadProducts() {
-  const { data, error } = await db
-    .from("products")
-    .select("id,name,description,category,price,currency")
-    .eq("status", "published")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Products error:", error);
-    statusMessage.textContent = "Unable to load products. Please try again later.";
-    statusMessage.style.display = "block";
-    return;
-  }
-
-  products = data || [];
-  render();
-}
-
-function openDetail(p) {
-  document.getElementById("detailCategory").textContent = p.category;
-  document.getElementById("detailName").textContent = p.name;
-  document.getElementById("detailDescription").textContent = p.description || "";
-  document.getElementById("detailPrice").textContent =
-    p.price + " " + (p.currency || "USD");
-  document.getElementById("detail").style.display = "flex";
-}
-
-function closeDetail() {
-  document.getElementById("detail").style.display = "none";
 }
 
 function openAuth(mode) {
   authMode = mode;
-  authNotice.textContent = "";
-  document.getElementById("email").value = "";
-  document.getElementById("password").value = "";
-  updateAuthView();
-  authOverlay.style.display = "flex";
+  $("authNotice").textContent = "";
+  $("authHeading").textContent = mode === "signup" ? "Create your account." : "Welcome back.";
+  $("authDescription").textContent = mode === "signup"
+    ? "Join THE DEAD DROP marketplace."
+    : "Sign in to access your account.";
+  $("authSubmit").textContent = mode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
+  $("switchMode").textContent = mode === "signup"
+    ? "Already have an account? Sign in"
+    : "New here? Create an account";
+  $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  $("authOverlay").style.display = "flex";
 }
 
-function updateAuthView() {
-  const signup = authMode === "signup";
-
-  document.getElementById("authHeading").textContent =
-    signup ? "Create your account." : "Welcome back.";
-
-  document.getElementById("authDescription").textContent =
-    signup ? "Join the marketplace as a digital seller." :
-    "Sign in to access your seller account.";
-
-  document.getElementById("authSubmit").textContent =
-    signup ? "CREATE ACCOUNT" : "SIGN IN";
-
-  document.getElementById("switchMode").textContent =
-    signup ? "Already have an account? Sign in" :
-    "New here? Create an account";
-
-  document.getElementById("password").autocomplete =
-    signup ? "new-password" : "current-password";
-}
-
-document.getElementById("accountButton").addEventListener("click", () => {
-  openAuth("signin");
+$("accountButton").addEventListener("click", async () => {
+  if (currentUser) {
+    $("dashboard").scrollIntoView({behavior:"smooth"});
+  } else {
+    openAuth("signin");
+  }
 });
 
-document.getElementById("sellerButton").addEventListener("click", () => {
-  openAuth("signup");
+$("sellerButton").addEventListener("click", async () => {
+  if (!currentUser) {
+    openAuth("signup");
+    return;
+  }
+  $("dashboard").scrollIntoView({behavior:"smooth"});
 });
 
-document.getElementById("closeAuth").addEventListener("click", () => {
-  authOverlay.style.display = "none";
+$("closeAuth").addEventListener("click", () => {
+  $("authOverlay").style.display = "none";
 });
 
-authOverlay.addEventListener("click", event => {
-  if (event.target === authOverlay) authOverlay.style.display = "none";
+$("switchMode").addEventListener("click", () => {
+  openAuth(authMode === "signup" ? "signin" : "signup");
 });
 
-document.getElementById("switchMode").addEventListener("click", () => {
-  authMode = authMode === "signup" ? "signin" : "signup";
-  authNotice.textContent = "";
-  updateAuthView();
-});
-
-document.getElementById("authForm").addEventListener("submit", async event => {
+$("authForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const submit = document.getElementById("authSubmit");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const button = $("authSubmit");
 
-  submit.disabled = true;
-  submit.textContent = "PLEASE WAIT...";
-  authNotice.textContent = "";
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+  $("authNotice").textContent = "";
 
   try {
     if (authMode === "signup") {
-      const { data, error } = await db.auth.signUp({
+      const {data, error} = await db.auth.signUp({
         email,
         password,
         options: {
@@ -347,90 +327,301 @@ document.getElementById("authForm").addEventListener("submit", async event => {
 
       if (error) throw error;
 
+      $("authNotice").textContent = data.session
+        ? "Account created. You are signed in."
+        : "Account created. Check your email to confirm your account, then sign in.";
       if (data.session) {
-        authNotice.textContent = "Account created successfully. You are now signed in.";
+        $("authOverlay").style.display = "none";
         await refreshAccount();
-      } else {
-        authNotice.textContent =
-          "Account created. Please check your email and confirm your account before signing in.";
       }
     } else {
-      const { error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
+      const {error} = await db.auth.signInWithPassword({email,password});
       if (error) throw error;
-
-      authNotice.textContent = "Signed in successfully.";
+      $("authOverlay").style.display = "none";
       await refreshAccount();
     }
   } catch (error) {
-    authNotice.textContent = error.message || "Something went wrong. Please try again.";
+    $("authNotice").textContent = error.message || "Something went wrong.";
   } finally {
-    submit.disabled = false;
-    updateAuthView();
+    button.disabled = false;
+    button.textContent = authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
   }
 });
 
 async function refreshAccount() {
-  const { data: { session } } = await db.auth.getSession();
+  const {data:{session}} = await db.auth.getSession();
+  currentUser = session ? session.user : null;
+  currentRole = null;
 
-  const panel = document.getElementById("accountPanel");
-  const accountButton = document.getElementById("accountButton");
+  $("dashboard").style.display = currentUser ? "block" : "none";
+  $("buyerArea").classList.add("hidden");
+  $("sellerArea").classList.add("hidden");
+  $("adminArea").classList.add("hidden");
 
-  if (session) {
-    panel.style.display = "block";
-    document.getElementById("accountHeading").textContent = "Welcome to your account.";
-    document.getElementById("accountEmail").textContent =
-      "Signed in as: " + session.user.email;
+  if (!currentUser) {
+    $("accountButton").textContent = "MY ACCOUNT";
+    return;
+  }
 
-    accountButton.textContent = "MY ACCOUNT";
-    authOverlay.style.display = "none";
+  $("accountButton").textContent = "MY ACCOUNT";
+  message("accountEmail", "Signed in as: " + currentUser.email);
+
+  const {data:profile, error} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error || !profile) {
+    message("accountRole", "Unable to load account permissions. Please refresh.");
+    return;
+  }
+
+  currentRole = profile.role;
+  message("accountRole", "Account type: " + currentRole.toUpperCase());
+
+  if (currentRole === "admin") {
+    message("dashboardTitle", "OWNER CONTROL PANEL");
+    $("adminArea").classList.remove("hidden");
+    await loadAdminProducts();
+  } else if (currentRole === "seller") {
+    message("dashboardTitle", "SELLER DASHBOARD");
+    $("sellerArea").classList.remove("hidden");
+    await loadSellerProducts();
   } else {
-    panel.style.display = "none";
-    accountButton.textContent = "SELLER LOGIN";
+    message("dashboardTitle", "MY ACCOUNT");
+    $("buyerArea").classList.remove("hidden");
   }
 }
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  const { error } = await db.auth.signOut();
+$("becomeSeller").addEventListener("click", async () => {
+  const button = $("becomeSeller");
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
 
+  const {error} = await db.rpc("become_seller");
+
+  if (error) {
+    alert("Unable to activate seller account: " + error.message);
+  } else {
+    alert("Your seller account is now active.");
+  }
+
+  button.disabled = false;
+  button.textContent = "ACTIVATE SELLER ACCOUNT";
+  await refreshAccount();
+});
+
+$("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser || !["seller","admin"].includes(currentRole)) {
+    alert("Only approved sellers can upload products.");
+    return;
+  }
+
+  const file = $("productFile").files[0];
+  if (!file) {
+    message("uploadNotice", "Please choose a digital file.");
+    return;
+  }
+
+  const button = $("uploadButton");
+  button.disabled = true;
+  button.textContent = "UPLOADING...";
+  message("uploadNotice", "Uploading your file securely...");
+
+  let filePath = null;
+
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const uniqueId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));
+    filePath = currentUser.id + "/" + uniqueId + "/" + safeName;
+
+    const {error:uploadError} = await db.storage
+      .from("product-files")
+      .upload(filePath, file, {upsert:false});
+
+    if (uploadError) throw uploadError;
+
+    const {error:insertError} = await db
+      .from("products")
+      .insert({
+        seller_id: currentUser.id,
+        name: $("productName").value.trim(),
+        description: $("productDescription").value.trim(),
+        category: $("productCategory").value,
+        price: Number($("productPrice").value),
+        currency: "USDT",
+        file_path: filePath,
+        status: "draft"
+      });
+
+    if (insertError) {
+      await db.storage.from("product-files").remove([filePath]);
+      throw insertError;
+    }
+
+    $("productForm").reset();
+    message("uploadNotice", "Product submitted successfully. It is waiting for owner approval.");
+    await loadSellerProducts();
+    if (currentRole === "admin") await loadAdminProducts();
+
+  } catch (error) {
+    message("uploadNotice", "Upload failed: " + (error.message || "Please try again."));
+  } finally {
+    button.disabled = false;
+    button.textContent = "UPLOAD PRODUCT";
+  }
+});
+
+async function loadSellerProducts() {
+  const {data,error} = await db
+    .from("products")
+    .select("id,name,category,price,currency,status,file_path")
+    .eq("seller_id", currentUser.id)
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    $("sellerProducts").textContent = "Unable to load your products.";
+    return;
+  }
+
+  $("sellerProducts").replaceChildren();
+
+  if (!data || !data.length) {
+    $("sellerProducts").textContent = "You have not uploaded any products yet.";
+    return;
+  }
+
+  data.forEach(p => {
+    const row = document.createElement("div");
+    row.className = "product-row";
+
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = p.name;
+    const status = document.createElement("p");
+    status.className = "muted";
+    status.textContent = p.category + " · " + p.price + " USDT · " + p.status.toUpperCase();
+    info.append(title,status);
+    row.append(info);
+
+    if (p.status === "draft") {
+      row.append(makeButton("DELETE DRAFT","small-btn danger",() => deleteDraft(p.id,p.file_path)));
+    }
+
+    $("sellerProducts").appendChild(row);
+  });
+}
+
+async function deleteDraft(id,path) {
+  if (!confirm("Delete this draft and its uploaded file?")) return;
+
+  const {error} = await db.from("products").delete().eq("id",id);
+  if (error) {
+    alert("Unable to delete product: " + error.message);
+    return;
+  }
+
+  if (path) {
+    await db.storage.from("product-files").remove([path]);
+  }
+
+  await loadSellerProducts();
+}
+
+async function loadAdminProducts() {
+  const {data,error} = await db
+    .from("products")
+    .select("id,name,description,category,price,currency,status,seller_id,created_at")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("adminProducts").textContent = "Unable to load products: " + error.message;
+    return;
+  }
+
+  $("adminProducts").replaceChildren();
+
+  if (!data || !data.length) {
+    $("adminProducts").textContent = "No seller submissions yet.";
+    return;
+  }
+
+  data.forEach(p => {
+    const row = document.createElement("div");
+    row.className = "product-row";
+
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = p.name;
+
+    const detail = document.createElement("p");
+    detail.className = "muted";
+    detail.textContent = p.category + " · " + p.price + " USDT · " + p.status.toUpperCase();
+
+    const seller = document.createElement("p");
+    seller.className = "muted";
+    seller.textContent = "Seller ID: " + p.seller_id;
+
+    info.append(title,detail,seller);
+    row.append(info);
+
+    if (p.status === "draft") {
+      row.append(makeButton("APPROVE & PUBLISH","small-btn approve",() => publishProduct(p.id)));
+    } else {
+      const published = document.createElement("span");
+      published.className = "category";
+      published.textContent = "LIVE";
+      row.append(published);
+    }
+
+    $("adminProducts").appendChild(row);
+  });
+}
+
+async function publishProduct(id) {
+  if (currentRole !== "admin") {
+    alert("Owner permission required.");
+    return;
+  }
+
+  if (!confirm("Publish this product to the public marketplace?")) return;
+
+  const {error} = await db
+    .from("products")
+    .update({
+      status: "published",
+      updated_at: new Date().toISOString()
+    })
+    .eq("id",id);
+
+  if (error) {
+    alert("Unable to publish product: " + error.message);
+    return;
+  }
+
+  alert("Product published successfully.");
+  await loadAdminProducts();
+  await loadProducts();
+}
+
+$("logoutButton").addEventListener("click", async () => {
+  const {error} = await db.auth.signOut();
   if (error) {
     alert(error.message);
     return;
   }
-
+  currentUser = null;
+  currentRole = null;
   await refreshAccount();
 });
 
+$("search").addEventListener("input",renderProducts);
+
 db.auth.onAuthStateChange(() => {
-  refreshAccount();
-});
-
-document.getElementById("closeDetail").addEventListener("click", closeDetail);
-
-document.getElementById("detail").addEventListener("click", event => {
-  if (event.target.id === "detail") closeDetail();
-});
-
-document.getElementById("purchaseButton").addEventListener("click", () => {
-  alert("Purchases are not available yet.");
-});
-
-searchInput.addEventListener("input", render);
-
-document.querySelectorAll(".filter").forEach(button => {
-  button.addEventListener("click", () => {
-    currentCategory = button.dataset.category;
-
-    document.querySelectorAll(".filter").forEach(b =>
-      b.classList.remove("active")
-    );
-
-    button.classList.add("active");
-    render();
-  });
+  setTimeout(() => refreshAccount(),0);
 });
 
 loadProducts();
