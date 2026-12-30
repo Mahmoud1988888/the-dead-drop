@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,7 +39,7 @@ h2{font-size:27px}
 .card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
 .price{font-size:17px;font-weight:700}
 .details{color:#ff6435;font-size:12px}
-.empty{color:#888;padding:30px 0;display:none}
+.message{color:#999;padding:35px 0;text-align:center;line-height:1.8}
 .seller{margin:35px 8% 80px;padding:55px 35px;background:#17120f;border:1px solid #4a2619;text-align:center}
 .seller h2{font-size:32px}
 .seller p{color:#999;margin:15px auto 25px;max-width:480px;line-height:1.7;font-size:13px}
@@ -81,26 +82,26 @@ h1{letter-spacing:-2px}
 <section class="section" id="market">
 <div class="section-head">
 <h2>Explore the market.</h2>
-<input class="search" id="search" placeholder="Search products..." oninput="render()">
+<input class="search" id="search" placeholder="Search products...">
 </div>
 
 <div class="filters">
-<button class="filter active" onclick="setCategory('All',this)">ALL</button>
-<button class="filter" onclick="setCategory('Design',this)">DESIGN</button>
-<button class="filter" onclick="setCategory('Software',this)">SOFTWARE</button>
-<button class="filter" onclick="setCategory('Learning',this)">LEARNING</button>
-<button class="filter" onclick="setCategory('Music',this)">MUSIC</button>
+<button class="filter active" data-category="All">ALL</button>
+<button class="filter" data-category="Design">DESIGN</button>
+<button class="filter" data-category="Software">SOFTWARE</button>
+<button class="filter" data-category="Learning">LEARNING</button>
+<button class="filter" data-category="Music">MUSIC</button>
 </div>
 
 <div class="grid" id="products"></div>
-<div class="empty" id="empty">No products found.</div>
+<div class="message" id="status">Loading products...</div>
 </section>
 
 <section class="seller" id="sell">
 <div class="tag">FOR CREATORS</div>
 <h2>Your work deserves a marketplace.</h2>
 <p>Have a digital product? THE DEAD DROP is being built to connect creators with buyers around the world.</p>
-<button class="btn" onclick="alert('Seller registration is coming soon.')">BECOME A SELLER</button>
+<button class="btn" id="sellerButton">BECOME A SELLER</button>
 </section>
 
 <footer>
@@ -110,77 +111,155 @@ h1{letter-spacing:-2px}
 
 <div id="detail">
 <div class="detail-box">
-<button class="close" onclick="closeDetail()">×</button>
-<div class="detail-art" id="detailArt"></div>
+<button class="close" id="closeDetail">×</button>
+<div class="detail-art" id="detailArt">◈</div>
 <div class="category" id="detailCategory"></div>
 <h2 id="detailName"></h2>
 <p id="detailDescription"></p>
 <div class="price" id="detailPrice"></div>
 <br>
-<button class="btn" onclick="alert('Purchases are not available yet.')">PURCHASE — COMING SOON</button>
+<button class="btn" id="purchaseButton">PURCHASE — COMING SOON</button>
 </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const products = [
-{name:"Creative Design Bundle",category:"Design",price:"$12",icon:"◈",description:"A collection of creative design resources for designers and digital creators."},
-{name:"Premium Icon Collection",category:"Design",price:"$8",icon:"✳",description:"A curated collection of modern icons for your next creative project."},
-{name:"Developer Toolkit",category:"Software",price:"$19",icon:"⌘",description:"A collection of useful digital tools and resources for developers."},
-{name:"Digital Business Guide",category:"Learning",price:"$15",icon:"▤",description:"A practical digital guide for people building online businesses."},
-{name:"Sound Effects Pack",category:"Music",price:"$9",icon:"♫",description:"A digital collection of sound effects for creative projects."},
-{name:"Productivity Templates",category:"Learning",price:"$6",icon:"▦",description:"Digital templates designed to organize your everyday workflow."}
-];
-
-let currentCategory="All";
-
-function render(){
-const search=document.getElementById("search").value.toLowerCase();
-const filtered=products.filter(p=>
-(currentCategory==="All"||p.category===currentCategory)&&
-(p.name.toLowerCase().includes(search)||p.category.toLowerCase().includes(search))
+const db = window.supabase.createClient(
+  "https://xjwydcjqjbbcagkvbyus.supabase.co",
+  "sb_publishable_LdmaPcRbidn8IVqPIDCNfg_T2EzDALy"
 );
 
-document.getElementById("products").innerHTML=filtered.map(p=>`
-<div class="card" onclick="openDetail('${p.name}')">
-<div class="art">${p.icon}</div>
-<div class="card-content">
-<div class="category">${p.category}</div>
-<h3>${p.name}</h3>
-<p>${p.description}</p>
-<div class="card-bottom">
-<span class="price">${p.price}</span>
-<span class="details">VIEW DETAILS →</span>
-</div>
-</div>
-</div>
-`).join("");
+let products = [];
+let currentCategory = "All";
 
-document.getElementById("empty").style.display=filtered.length?"none":"block";
+const grid = document.getElementById("products");
+const statusMessage = document.getElementById("status");
+const searchInput = document.getElementById("search");
+
+function render() {
+  const search = searchInput.value.toLowerCase();
+
+  const filtered = products.filter(p =>
+    (currentCategory === "All" || p.category === currentCategory) &&
+    (p.name.toLowerCase().includes(search) ||
+     (p.category || "").toLowerCase().includes(search))
+  );
+
+  grid.replaceChildren();
+
+  filtered.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const art = document.createElement("div");
+    art.className = "art";
+    art.textContent = "◈";
+
+    const content = document.createElement("div");
+    content.className = "card-content";
+
+    const category = document.createElement("div");
+    category.className = "category";
+    category.textContent = p.category;
+
+    const name = document.createElement("h3");
+    name.textContent = p.name;
+
+    const description = document.createElement("p");
+    description.textContent = p.description || "Digital product.";
+
+    const bottom = document.createElement("div");
+    bottom.className = "card-bottom";
+
+    const price = document.createElement("span");
+    price.className = "price";
+    price.textContent = p.price + " " + (p.currency || "USD");
+
+    const details = document.createElement("span");
+    details.className = "details";
+    details.textContent = "VIEW DETAILS →";
+
+    bottom.append(price, details);
+    content.append(category, name, description, bottom);
+    card.append(art, content);
+
+    card.addEventListener("click", () => openDetail(p));
+    grid.appendChild(card);
+  });
+
+  statusMessage.style.display = filtered.length ? "none" : "block";
+
+  if (!products.length) {
+    statusMessage.textContent = "No products available yet. Check back soon.";
+  } else if (!filtered.length) {
+    statusMessage.textContent = "No matching products found.";
+  }
 }
 
-function setCategory(category,button){
-currentCategory=category;
-document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
-button.classList.add("active");
-render();
+function openDetail(p) {
+  document.getElementById("detailArt").textContent = "◈";
+  document.getElementById("detailCategory").textContent = p.category;
+  document.getElementById("detailName").textContent = p.name;
+  document.getElementById("detailDescription").textContent = p.description || "";
+  document.getElementById("detailPrice").textContent =
+    p.price + " " + (p.currency || "USD");
+
+  document.getElementById("detail").style.display = "flex";
 }
 
-function openDetail(name){
-const p=products.find(x=>x.name===name);
-if(!p)return;
-document.getElementById("detailArt").textContent=p.icon;
-document.getElementById("detailCategory").textContent=p.category;
-document.getElementById("detailName").textContent=p.name;
-document.getElementById("detailDescription").textContent=p.description;
-document.getElementById("detailPrice").textContent=p.price;
-document.getElementById("detail").style.display="flex";
+function closeDetail() {
+  document.getElementById("detail").style.display = "none";
 }
 
-function closeDetail(){
-document.getElementById("detail").style.display="none";
+document.getElementById("closeDetail").addEventListener("click", closeDetail);
+
+document.getElementById("detail").addEventListener("click", event => {
+  if (event.target.id === "detail") closeDetail();
+});
+
+document.getElementById("sellerButton").addEventListener("click", () => {
+  alert("Seller registration is coming soon.");
+});
+
+document.getElementById("purchaseButton").addEventListener("click", () => {
+  alert("Purchases are not available yet.");
+});
+
+searchInput.addEventListener("input", render);
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    currentCategory = button.dataset.category;
+
+    document.querySelectorAll(".filter").forEach(b =>
+      b.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    render();
+  });
+});
+
+async function loadProducts() {
+  const { data, error } = await db
+    .from("products")
+    .select("id,name,description,category,price,currency")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Supabase error:", error);
+    statusMessage.textContent = "Unable to load products. Please try again later.";
+    statusMessage.style.display = "block";
+    return;
+  }
+
+  products = data || [];
+  render();
 }
 
-render();
+loadProducts();
 </script>
 
 </body>
