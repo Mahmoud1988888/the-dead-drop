@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,6 +53,7 @@ label{font-size:12px;color:#aaa}
 .modal h2{margin:12px 0}
 .modal .btn{width:100%;margin-top:15px}
 .switch{color:#ff6435;background:none;border:0;margin-top:18px}
+.forgot{display:block;color:#ff6435;background:none;border:0;margin:0 0 12px auto;font-size:12px}
 .notice{font-size:13px;line-height:1.7;margin-top:16px;color:#ff9b78;overflow-wrap:anywhere}
 footer{padding:30px 8%;border-top:1px solid #252525;color:#666;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 .hidden{display:none!important}
@@ -171,13 +173,23 @@ h1{letter-spacing:-2px}
 <div class="tag">THE DEAD DROP ACCOUNT</div>
 <h2 id="authHeading">Welcome back.</h2>
 <p class="muted" id="authDescription">Sign in to access your account.</p>
+
 <form id="authForm">
+<div id="emailGroup">
 <label>EMAIL ADDRESS</label>
 <input class="field" id="email" type="email" required autocomplete="email" placeholder="you@example.com">
+</div>
+
+<div id="passwordGroup">
 <label>PASSWORD</label>
 <input class="field" id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Your password">
+</div>
+
+<button type="button" class="forgot" id="forgotButton">FORGOT PASSWORD?</button>
+
 <button class="btn" id="authSubmit" type="submit">SIGN IN</button>
 </form>
+
 <button class="switch" id="switchMode">New here? Create an account</button>
 <div class="notice" id="authNotice"></div>
 </div>
@@ -268,15 +280,56 @@ function renderProducts() {
 function openAuth(mode) {
   authMode = mode;
   $("authNotice").textContent = "";
+  $("emailGroup").classList.remove("hidden");
+  $("passwordGroup").classList.remove("hidden");
+  $("switchMode").classList.remove("hidden");
+  $("forgotButton").classList.remove("hidden");
+  $("password").required = true;
+  $("password").value = "";
+
   $("authHeading").textContent = mode === "signup" ? "Create your account." : "Welcome back.";
   $("authDescription").textContent = mode === "signup"
     ? "Join THE DEAD DROP marketplace."
     : "Sign in to access your account.";
+
   $("authSubmit").textContent = mode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
   $("switchMode").textContent = mode === "signup"
     ? "Already have an account? Sign in"
     : "New here? Create an account";
+
   $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+  $("authOverlay").style.display = "flex";
+}
+
+function openRecovery() {
+  authMode = "recovery";
+  $("authNotice").textContent = "";
+  $("authHeading").textContent = "Reset your password.";
+  $("authDescription").textContent = "Enter your email address and we will send you a password reset link.";
+  $("emailGroup").classList.remove("hidden");
+  $("passwordGroup").classList.add("hidden");
+  $("password").required = false;
+  $("switchMode").classList.remove("hidden");
+  $("forgotButton").classList.add("hidden");
+  $("authSubmit").textContent = "SEND RESET LINK";
+  $("switchMode").textContent = "Back to sign in";
+  $("authOverlay").style.display = "flex";
+}
+
+function openNewPassword() {
+  authMode = "update";
+  $("authNotice").textContent = "";
+  $("authHeading").textContent = "Choose a new password.";
+  $("authDescription").textContent = "Enter your new password below.";
+  $("emailGroup").classList.add("hidden");
+  $("passwordGroup").classList.remove("hidden");
+  $("password").required = true;
+  $("password").value = "";
+  $("password").placeholder = "New password";
+  $("password").autocomplete = "new-password";
+  $("switchMode").classList.add("hidden");
+  $("forgotButton").classList.add("hidden");
+  $("authSubmit").textContent = "UPDATE PASSWORD";
   $("authOverlay").style.display = "flex";
 }
 
@@ -301,8 +354,14 @@ $("closeAuth").addEventListener("click", () => {
 });
 
 $("switchMode").addEventListener("click", () => {
-  openAuth(authMode === "signup" ? "signin" : "signup");
+  if (authMode === "recovery") {
+    openAuth("signin");
+  } else {
+    openAuth(authMode === "signup" ? "signin" : "signup");
+  }
 });
+
+$("forgotButton").addEventListener("click", openRecovery);
 
 $("authForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -316,6 +375,36 @@ $("authForm").addEventListener("submit", async event => {
   $("authNotice").textContent = "";
 
   try {
+    if (authMode === "recovery") {
+      const {error} = await db.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+
+      if (error) throw error;
+
+      $("authNotice").textContent = "If an account exists for this email, a password reset link has been sent. Check your inbox.";
+      return;
+    }
+
+    if (authMode === "update") {
+      const {error} = await db.auth.updateUser({password});
+
+      if (error) throw error;
+
+      $("authNotice").textContent = "Your password has been updated successfully. You can now sign in with your new password.";
+      $("password").value = "";
+      $("authSubmit").textContent = "PASSWORD UPDATED";
+      $("switchMode").classList.remove("hidden");
+      $("switchMode").textContent = "Go to sign in";
+      authMode = "updated";
+      return;
+    }
+
+    if (authMode === "updated") {
+      openAuth("signin");
+      return;
+    }
+
     if (authMode === "signup") {
       const {data, error} = await db.auth.signUp({
         email,
@@ -330,6 +419,7 @@ $("authForm").addEventListener("submit", async event => {
       $("authNotice").textContent = data.session
         ? "Account created. You are signed in."
         : "Account created. Check your email to confirm your account, then sign in.";
+
       if (data.session) {
         $("authOverlay").style.display = "none";
         await refreshAccount();
@@ -344,7 +434,15 @@ $("authForm").addEventListener("submit", async event => {
     $("authNotice").textContent = error.message || "Something went wrong.";
   } finally {
     button.disabled = false;
-    button.textContent = authMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
+    if (authMode === "recovery") {
+      button.textContent = "SEND RESET LINK";
+    } else if (authMode === "update") {
+      button.textContent = "UPDATE PASSWORD";
+    } else if (authMode === "signup") {
+      button.textContent = "CREATE ACCOUNT";
+    } else if (authMode === "signin") {
+      button.textContent = "SIGN IN";
+    }
   }
 });
 
@@ -416,7 +514,7 @@ $("productForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   if (!currentUser || !["seller","admin"].includes(currentRole)) {
-    alert("Only approved sellers can upload products.");
+    alert("Only sellers can upload products.");
     return;
   }
 
@@ -465,7 +563,6 @@ $("productForm").addEventListener("submit", async event => {
     $("productForm").reset();
     message("uploadNotice", "Product submitted successfully. It is waiting for owner approval.");
     await loadSellerProducts();
-    if (currentRole === "admin") await loadAdminProducts();
 
   } catch (error) {
     message("uploadNotice", "Upload failed: " + (error.message || "Please try again."));
@@ -620,8 +717,14 @@ $("logoutButton").addEventListener("click", async () => {
 
 $("search").addEventListener("input",renderProducts);
 
-db.auth.onAuthStateChange(() => {
-  setTimeout(() => refreshAccount(),0);
+db.auth.onAuthStateChange((event) => {
+  setTimeout(async () => {
+    await refreshAccount();
+
+    if (event === "PASSWORD_RECOVERY") {
+      openNewPassword();
+    }
+  }, 0);
 });
 
 loadProducts();
