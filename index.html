@@ -58,6 +58,14 @@ label{font-size:12px;color:#aaa}
 .notice{font-size:13px;line-height:1.7;margin-top:16px;color:#ff9b78;overflow-wrap:anywhere}
 footer{padding:30px 8%;border-top:1px solid #252525;color:#666;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 .hidden{display:none!important}
+.detail-box{background:#141414;border:1px solid #ff6435;width:100%;max-width:600px;padding:30px;position:relative;margin:auto}
+.detail-box h2{margin:15px 0}
+.detail-box p{color:#aaa;line-height:1.8;margin:12px 0;overflow-wrap:anywhere}
+.detail-label{color:#ff6435;font-size:10px;letter-spacing:2px;margin-top:20px}
+.detail-description{white-space:pre-wrap}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.detail-actions button{padding:11px 16px}
+.status-rejected{color:#ff8a72}
 @media(max-width:600px){
 header{padding:15px 5%}
 nav{gap:12px}
@@ -67,6 +75,7 @@ h1{letter-spacing:-2px}
 .seller{margin:20px 6% 55px;padding:40px 20px}
 #dashboard{margin:20px 6%;padding:20px}
 .form-grid{grid-template-columns:1fr}
+.detail-box{padding:24px 18px}
 }
 </style>
 </head>
@@ -187,12 +196,26 @@ h1{letter-spacing:-2px}
 </div>
 
 <button type="button" class="forgot" id="forgotButton">FORGOT PASSWORD?</button>
-
 <button class="btn" id="authSubmit" type="submit">SIGN IN</button>
 </form>
 
 <button class="switch" id="switchMode" type="button">New here? Create an account</button>
 <div class="notice" id="authNotice"></div>
+</div>
+</div>
+
+<div class="overlay" id="detailOverlay">
+<div class="detail-box">
+<button class="close" id="closeDetail">×</button>
+<div class="tag">PRODUCT DETAILS</div>
+<div class="category" id="detailCategory"></div>
+<h2 id="detailName"></h2>
+<div class="price" id="detailPrice"></div>
+<div class="detail-label">DESCRIPTION</div>
+<p class="detail-description" id="detailDescription"></p>
+<div class="detail-label">PRODUCT INFORMATION</div>
+<p id="detailInfo"></p>
+<p class="muted">Purchases coming soon.</p>
 </div>
 </div>
 
@@ -222,6 +245,26 @@ function makeButton(text, className, callback) {
   return button;
 }
 
+function openProductDetails(p) {
+  $("detailCategory").textContent = p.category || "DIGITAL PRODUCT";
+  $("detailName").textContent = p.name || "Untitled product";
+  $("detailPrice").textContent = (p.price ?? "") + " " + (p.currency || "USDT");
+  $("detailDescription").textContent = p.description || "No description provided.";
+  $("detailInfo").textContent = "Category: " + (p.category || "Other") +
+    "\nProduct ID: " + p.id;
+  $("detailOverlay").style.display = "flex";
+}
+
+$("closeDetail").addEventListener("click", () => {
+  $("detailOverlay").style.display = "none";
+});
+
+$("detailOverlay").addEventListener("click", event => {
+  if (event.target === $("detailOverlay")) {
+    $("detailOverlay").style.display = "none";
+  }
+});
+
 async function loadProducts() {
   const {data, error} = await db
     .from("products")
@@ -250,6 +293,7 @@ function renderProducts() {
   filtered.forEach(p => {
     const card = document.createElement("div");
     card.className = "card";
+    card.addEventListener("click", () => openProductDetails(p));
 
     const category = document.createElement("div");
     category.className = "category";
@@ -266,7 +310,7 @@ function renderProducts() {
     price.textContent = p.price + " " + (p.currency || "USDT");
 
     const note = document.createElement("p");
-    note.textContent = "Purchases coming soon.";
+    note.textContent = "VIEW PRODUCT DETAILS";
 
     card.append(category, name, description, price, note);
     $("products").appendChild(card);
@@ -594,7 +638,8 @@ $("productForm").addEventListener("submit", async event => {
         price: Number($("productPrice").value),
         currency: "USDT",
         file_path: filePath,
-        status: "draft"
+        status: "draft",
+        rejection_reason: null
       });
 
     if (insertError) {
@@ -617,7 +662,7 @@ $("productForm").addEventListener("submit", async event => {
 async function loadSellerProducts() {
   const {data,error} = await db
     .from("products")
-    .select("id,name,category,price,currency,status,file_path")
+    .select("id,name,category,price,currency,status,file_path,rejection_reason")
     .eq("seller_id", currentUser.id)
     .order("created_at", {ascending:false});
 
@@ -640,10 +685,21 @@ async function loadSellerProducts() {
     const info = document.createElement("div");
     const title = document.createElement("strong");
     title.textContent = p.name;
+
     const status = document.createElement("p");
     status.className = "muted";
-    status.textContent = p.category + " · " + p.price + " USDT · " + p.status.toUpperCase();
+    status.textContent = p.category + " · " + p.price + " USDT · " +
+      (p.rejection_reason ? "REJECTED" : p.status.toUpperCase());
+
     info.append(title,status);
+
+    if (p.rejection_reason) {
+      const reason = document.createElement("p");
+      reason.className = "status-rejected";
+      reason.textContent = "Owner feedback: " + p.rejection_reason;
+      info.appendChild(reason);
+    }
+
     row.append(info);
 
     if (p.status === "draft") {
@@ -673,7 +729,7 @@ async function deleteDraft(id,path) {
 async function loadAdminProducts() {
   const {data,error} = await db
     .from("products")
-    .select("id,name,description,category,price,currency,status,seller_id,created_at")
+    .select("id,name,description,category,price,currency,status,seller_id,created_at,rejection_reason")
     .order("created_at",{ascending:false});
 
   if (error) {
@@ -698,7 +754,8 @@ async function loadAdminProducts() {
 
     const detail = document.createElement("p");
     detail.className = "muted";
-    detail.textContent = p.category + " · " + p.price + " USDT · " + p.status.toUpperCase();
+    detail.textContent = p.category + " · " + p.price + " USDT · " +
+      (p.rejection_reason ? "REJECTED" : p.status.toUpperCase());
 
     const seller = document.createElement("p");
     seller.className = "muted";
@@ -707,8 +764,14 @@ async function loadAdminProducts() {
     info.append(title,detail,seller);
     row.append(info);
 
-    if (p.status === "draft") {
+    row.append(makeButton("VIEW DETAILS","small-btn",() => openAdminDetails(p)));
+
+    if (p.status === "draft" && !p.rejection_reason) {
       row.append(makeButton("APPROVE & PUBLISH","small-btn approve",() => publishProduct(p.id)));
+      row.append(makeButton("REJECT","small-btn danger",() => rejectProduct(p.id)));
+    } else if (p.status === "draft" && p.rejection_reason) {
+      row.append(makeButton("APPROVE & PUBLISH","small-btn approve",() => publishProduct(p.id)));
+      row.append(makeButton("EDIT REJECTION","small-btn",() => rejectProduct(p.id)));
     } else {
       const published = document.createElement("span");
       published.className = "category";
@@ -718,6 +781,52 @@ async function loadAdminProducts() {
 
     $("adminProducts").appendChild(row);
   });
+}
+
+function openAdminDetails(p) {
+  openProductDetails(p);
+  $("detailInfo").textContent =
+    "Product ID: " + p.id +
+    "\nSeller ID: " + p.seller_id +
+    "\nStatus: " + (p.rejection_reason ? "REJECTED" : p.status.toUpperCase()) +
+    "\nSubmitted: " + new Date(p.created_at).toLocaleString();
+
+  if (p.rejection_reason) {
+    $("detailInfo").textContent += "\nRejection reason: " + p.rejection_reason;
+  }
+}
+
+async function rejectProduct(id) {
+  if (currentRole !== "admin") {
+    alert("Owner permission required.");
+    return;
+  }
+
+  const reason = prompt("Enter the reason for rejecting this product:");
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    alert("Please enter a rejection reason.");
+    return;
+  }
+
+  const {error} = await db
+    .from("products")
+    .update({
+      rejection_reason: reason.trim(),
+      updated_at: new Date().toISOString()
+    })
+    .eq("id",id)
+    .eq("status","draft");
+
+  if (error) {
+    alert("Unable to reject product: " + error.message);
+    return;
+  }
+
+  alert("Product rejection saved.");
+  await loadAdminProducts();
 }
 
 async function publishProduct(id) {
@@ -732,6 +841,7 @@ async function publishProduct(id) {
     .from("products")
     .update({
       status: "published",
+      rejection_reason: null,
       updated_at: new Date().toISOString()
     })
     .eq("id",id);
