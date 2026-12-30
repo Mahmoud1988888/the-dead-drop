@@ -66,6 +66,10 @@ footer{padding:30px 8%;border-top:1px solid #252525;color:#666;font-size:11px;di
 .detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .detail-actions button{padding:11px 16px}
 .status-rejected{color:#ff8a72}
+.payment-box{border:1px solid #4a2619;background:#17120f;padding:18px;margin-top:20px}
+.payment-box p{overflow-wrap:anywhere}
+.wallet{color:#ff9b78;font-size:12px;word-break:break-all}
+.copy-btn{margin-top:8px}
 @media(max-width:600px){
 header{padding:15px 5%}
 nav{gap:12px}
@@ -111,14 +115,11 @@ h1{letter-spacing:-2px}
 <div id="sellerArea" class="hidden">
 <h3>Upload a digital product</h3>
 <p class="muted">Your product will be saved as a draft. The marketplace owner must approve it before it becomes public.</p>
-
 <form id="productForm">
 <label>PRODUCT NAME</label>
 <input class="field" id="productName" maxlength="100" required placeholder="Enter product name">
-
 <label>DESCRIPTION</label>
 <textarea class="field" id="productDescription" maxlength="2000" rows="4" required placeholder="Describe your digital product"></textarea>
-
 <div class="form-grid">
 <div>
 <label>CATEGORY</label>
@@ -135,14 +136,12 @@ h1{letter-spacing:-2px}
 <input class="field" id="productPrice" type="number" min="0.01" step="0.01" required placeholder="10.00">
 </div>
 </div>
-
 <label>DIGITAL FILE</label>
 <input class="field" id="productFile" type="file" required>
 <p class="muted">Your uploaded file is stored privately. Buyers cannot download it yet.</p>
 <button class="btn" id="uploadButton" type="submit">UPLOAD PRODUCT</button>
 <div class="notice" id="uploadNotice"></div>
 </form>
-
 <h3>My products</h3>
 <div id="sellerProducts"></div>
 </div>
@@ -152,7 +151,6 @@ h1{letter-spacing:-2px}
 <p class="muted">Review submitted products and approve them for the public marketplace.</p>
 <div id="adminProducts"></div>
 </div>
-
 <button class="small-btn" id="logoutButton">SIGN OUT</button>
 </section>
 
@@ -183,22 +181,18 @@ h1{letter-spacing:-2px}
 <div class="tag">THE DEAD DROP ACCOUNT</div>
 <h2 id="authHeading">Welcome back.</h2>
 <p class="muted" id="authDescription">Sign in to access your account.</p>
-
 <form id="authForm" novalidate>
 <div id="emailGroup">
 <label>EMAIL ADDRESS</label>
 <input class="field" id="email" type="email" required autocomplete="email" placeholder="you@example.com">
 </div>
-
 <div id="passwordGroup">
 <label>PASSWORD</label>
 <input class="field" id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Your password">
 </div>
-
 <button type="button" class="forgot" id="forgotButton">FORGOT PASSWORD?</button>
 <button class="btn" id="authSubmit" type="submit">SIGN IN</button>
 </form>
-
 <button class="switch" id="switchMode" type="button">New here? Create an account</button>
 <div class="notice" id="authNotice"></div>
 </div>
@@ -215,671 +209,525 @@ h1{letter-spacing:-2px}
 <p class="detail-description" id="detailDescription"></p>
 <div class="detail-label">PRODUCT INFORMATION</div>
 <p id="detailInfo"></p>
-<p class="muted">Purchases coming soon.</p>
+<button class="btn" id="buyButton">BUY NOW</button>
+<div id="paymentBox" class="payment-box hidden">
+<h3>PAY WITH USDT (TRC20)</h3>
+<p class="muted">Send the exact amount to this wallet using the TRON network.</p>
+<p class="detail-label">AMOUNT TO PAY</p>
+<p class="price" id="payAmount"></p>
+<p class="detail-label">RECEIVING WALLET</p>
+<p class="wallet" id="payWallet"></p>
+<button class="small-btn copy-btn" id="copyWallet">COPY WALLET ADDRESS</button>
+<label>TRANSACTION HASH (TXID)</label>
+<input class="field" id="txHash" placeholder="Paste your TRON transaction hash">
+<button class="btn" id="verifyButton">VERIFY PAYMENT</button>
+<div class="notice" id="paymentNotice"></div>
+<p class="muted">Payment verification does not yet unlock product downloads. Do not send real funds during testing.</p>
+</div>
 </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const db = window.supabase.createClient(
-  "https://xjwydcjqjbbcagkvbyus.supabase.co",
-  "sb_publishable_LdmaPcRbidn8IVqPIDCNfg_T2EzDALy"
-);
+const SUPABASE_URL = "https://xjwydcjqjbbcagkvbyus.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LdmaPcRbidn8IVqPIDCNfg_T2EzDALy";
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/quick-function";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let products = [];
 let currentUser = null;
 let currentRole = null;
 let authMode = "signin";
+let selectedProduct = null;
+let currentOrder = null;
 
 const $ = id => document.getElementById(id);
 
-function message(id, text) {
-  $(id).textContent = text;
-}
+function message(id,text){$(id).textContent=text;}
 
-function makeButton(text, className, callback) {
-  const button = document.createElement("button");
-  button.textContent = text;
-  button.className = className || "small-btn";
-  button.addEventListener("click", callback);
+function makeButton(text,className,callback){
+  const button=document.createElement("button");
+  button.textContent=text;
+  button.className=className||"small-btn";
+  button.addEventListener("click",callback);
   return button;
 }
 
-function openProductDetails(p) {
-  $("detailCategory").textContent = p.category || "DIGITAL PRODUCT";
-  $("detailName").textContent = p.name || "Untitled product";
-  $("detailPrice").textContent = (p.price ?? "") + " " + (p.currency || "USDT");
-  $("detailDescription").textContent = p.description || "No description provided.";
-  $("detailInfo").textContent = "Category: " + (p.category || "Other") +
-    "\nProduct ID: " + p.id;
-  $("detailOverlay").style.display = "flex";
+async function callPaymentFunction(payload){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session) throw new Error("Please sign in first.");
+
+  const response=await fetch(FUNCTION_URL,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+session.access_token,
+      "apikey":SUPABASE_KEY
+    },
+    body:JSON.stringify(payload)
+  });
+
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error||"Payment request failed.");
+  return result;
 }
 
-$("closeDetail").addEventListener("click", () => {
-  $("detailOverlay").style.display = "none";
+function openProductDetails(p){
+  selectedProduct=p;
+  currentOrder=null;
+  $("paymentBox").classList.add("hidden");
+  $("paymentNotice").textContent="";
+  $("txHash").value="";
+  $("detailCategory").textContent=p.category||"DIGITAL PRODUCT";
+  $("detailName").textContent=p.name||"Untitled product";
+  $("detailPrice").textContent=(p.price??"")+" "+(p.currency||"USDT");
+  $("detailDescription").textContent=p.description||"No description provided.";
+  $("detailInfo").textContent="Category: "+(p.category||"Other")+"\nProduct ID: "+p.id;
+  $("detailOverlay").style.display="flex";
+}
+
+$("closeDetail").addEventListener("click",()=>$("detailOverlay").style.display="none");
+$("detailOverlay").addEventListener("click",event=>{
+  if(event.target===$("detailOverlay")) $("detailOverlay").style.display="none";
 });
 
-$("detailOverlay").addEventListener("click", event => {
-  if (event.target === $("detailOverlay")) {
-    $("detailOverlay").style.display = "none";
-  }
-});
-
-async function loadProducts() {
-  const {data, error} = await db
-    .from("products")
+async function loadProducts(){
+  const {data,error}=await db.from("products")
     .select("id,name,description,category,price,currency")
-    .eq("status", "published")
-    .order("created_at", {ascending:false});
-
-  if (error) {
-    message("status", "Unable to load products. Please try again.");
-    return;
-  }
-
-  products = data || [];
+    .eq("status","published").order("created_at",{ascending:false});
+  if(error){message("status","Unable to load products. Please try again.");return;}
+  products=data||[];
   renderProducts();
 }
 
-function renderProducts() {
-  const search = $("search").value.toLowerCase();
-  const filtered = products.filter(p =>
-    (p.name || "").toLowerCase().includes(search) ||
-    (p.category || "").toLowerCase().includes(search)
+function renderProducts(){
+  const search=$("search").value.toLowerCase();
+  const filtered=products.filter(p=>
+    (p.name||"").toLowerCase().includes(search)||
+    (p.category||"").toLowerCase().includes(search)
   );
-
   $("products").replaceChildren();
-
-  filtered.forEach(p => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.addEventListener("click", () => openProductDetails(p));
-
-    const category = document.createElement("div");
-    category.className = "category";
-    category.textContent = p.category;
-
-    const name = document.createElement("h3");
-    name.textContent = p.name;
-
-    const description = document.createElement("p");
-    description.textContent = p.description || "Digital product.";
-
-    const price = document.createElement("div");
-    price.className = "price";
-    price.textContent = p.price + " " + (p.currency || "USDT");
-
-    const note = document.createElement("p");
-    note.textContent = "VIEW PRODUCT DETAILS";
-
-    card.append(category, name, description, price, note);
+  filtered.forEach(p=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.addEventListener("click",()=>openProductDetails(p));
+    const category=document.createElement("div");
+    category.className="category";
+    category.textContent=p.category;
+    const name=document.createElement("h3");
+    name.textContent=p.name;
+    const description=document.createElement("p");
+    description.textContent=p.description||"Digital product.";
+    const price=document.createElement("div");
+    price.className="price";
+    price.textContent=p.price+" "+(p.currency||"USDT");
+    const note=document.createElement("p");
+    note.textContent="VIEW PRODUCT DETAILS";
+    card.append(category,name,description,price,note);
     $("products").appendChild(card);
   });
-
-  $("status").style.display = filtered.length ? "none" : "block";
-  if (!filtered.length) {
-    message("status", products.length ? "No matching products found." : "No products available yet. Check back soon.");
-  }
+  $("status").style.display=filtered.length?"none":"block";
+  if(!filtered.length) message("status",products.length?"No matching products found.":"No products available yet. Check back soon.");
 }
 
-function openAuth(mode) {
-  authMode = mode;
-  $("authNotice").textContent = "";
+$("buyButton").addEventListener("click",async()=>{
+  if(!currentUser){
+    $("detailOverlay").style.display="none";
+    openAuth("signin");
+    message("authNotice","Sign in before purchasing.");
+    return;
+  }
+  if(!selectedProduct)return;
+  const button=$("buyButton");
+  button.disabled=true;
+  button.textContent="CREATING ORDER...";
+  message("paymentNotice","");
+  try{
+    const result=await callPaymentFunction({
+      action:"create_order",
+      product_id:selectedProduct.id
+    });
+    currentOrder=result;
+    $("paymentBox").classList.remove("hidden");
+    $("payAmount").textContent=result.amount+" USDT";
+    $("payWallet").textContent=result.wallet_address;
+    button.textContent="ORDER CREATED";
+    message("paymentNotice","Order created. Send the exact amount using TRON (TRC20), then enter the transaction hash.");
+  }catch(error){
+    message("paymentNotice",error.message);
+    button.textContent="BUY NOW";
+    button.disabled=false;
+  }
+});
+
+$("copyWallet").addEventListener("click",async()=>{
+  const address=$("payWallet").textContent;
+  try{
+    await navigator.clipboard.writeText(address);
+    message("paymentNotice","Wallet address copied.");
+  }catch(_){
+    message("paymentNotice","Please copy the wallet address manually.");
+  }
+});
+
+$("verifyButton").addEventListener("click",async()=>{
+  if(!currentOrder){message("paymentNotice","Create an order first.");return;}
+  const txHash=$("txHash").value.trim();
+  if(!/^[a-fA-F0-9]{64}$/.test(txHash)){
+    message("paymentNotice","Enter a valid 64-character transaction hash.");
+    return;
+  }
+  const button=$("verifyButton");
+  button.disabled=true;
+  button.textContent="CHECKING...";
+  try{
+    const result=await callPaymentFunction({
+      action:"verify_payment",
+      order_id:currentOrder.order_id,
+      tx_hash:txHash
+    });
+    message("paymentNotice",result.message||"Payment recorded.");
+    button.textContent="PAYMENT RECORDED";
+  }catch(error){
+    message("paymentNotice",error.message);
+    button.disabled=false;
+    button.textContent="VERIFY PAYMENT";
+  }
+});
+
+function openAuth(mode){
+  authMode=mode;
+  $("authNotice").textContent="";
   $("emailGroup").classList.remove("hidden");
   $("passwordGroup").classList.remove("hidden");
   $("switchMode").classList.remove("hidden");
   $("forgotButton").classList.remove("hidden");
-
-  $("email").required = true;
-  $("password").required = true;
-
-  $("email").disabled = false;
-  $("password").disabled = false;
-  $("password").value = "";
-  $("password").placeholder = "Your password";
-
-  $("authHeading").textContent = mode === "signup" ? "Create your account." : "Welcome back.";
-  $("authDescription").textContent = mode === "signup"
-    ? "Join THE DEAD DROP marketplace."
-    : "Sign in to access your account.";
-
-  $("authSubmit").textContent = mode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
-  $("authSubmit").disabled = false;
-
-  $("switchMode").textContent = mode === "signup"
-    ? "Already have an account? Sign in"
-    : "New here? Create an account";
-
-  $("password").autocomplete = mode === "signup" ? "new-password" : "current-password";
-  $("authOverlay").style.display = "flex";
+  $("email").required=true;
+  $("password").required=true;
+  $("email").disabled=false;
+  $("password").disabled=false;
+  $("password").value="";
+  $("password").placeholder="Your password";
+  $("authHeading").textContent=mode==="signup"?"Create your account.":"Welcome back.";
+  $("authDescription").textContent=mode==="signup"?"Join THE DEAD DROP marketplace.":"Sign in to access your account.";
+  $("authSubmit").textContent=mode==="signup"?"CREATE ACCOUNT":"SIGN IN";
+  $("authSubmit").disabled=false;
+  $("switchMode").textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create an account";
+  $("password").autocomplete=mode==="signup"?"new-password":"current-password";
+  $("authOverlay").style.display="flex";
 }
 
-function openRecovery() {
-  authMode = "recovery";
-  $("authNotice").textContent = "";
-  $("authHeading").textContent = "Reset your password.";
-  $("authDescription").textContent = "Enter your email address and we will send you a password reset link.";
-
+function openRecovery(){
+  authMode="recovery";
+  $("authNotice").textContent="";
+  $("authHeading").textContent="Reset your password.";
+  $("authDescription").textContent="Enter your email address and we will send you a password reset link.";
   $("emailGroup").classList.remove("hidden");
   $("passwordGroup").classList.add("hidden");
-
-  $("email").required = true;
-  $("password").required = false;
-
+  $("email").required=true;
+  $("password").required=false;
   $("switchMode").classList.remove("hidden");
   $("forgotButton").classList.add("hidden");
-  $("authSubmit").textContent = "SEND RESET LINK";
-  $("authSubmit").disabled = false;
-  $("switchMode").textContent = "Back to sign in";
-  $("authOverlay").style.display = "flex";
+  $("authSubmit").textContent="SEND RESET LINK";
+  $("authSubmit").disabled=false;
+  $("switchMode").textContent="Back to sign in";
+  $("authOverlay").style.display="flex";
 }
 
-function openNewPassword() {
-  authMode = "update";
-  $("authNotice").textContent = "";
-  $("authHeading").textContent = "Choose a new password.";
-  $("authDescription").textContent = "Enter your new password below.";
-
+function openNewPassword(){
+  authMode="update";
+  $("authNotice").textContent="";
+  $("authHeading").textContent="Choose a new password.";
+  $("authDescription").textContent="Enter your new password below.";
   $("emailGroup").classList.add("hidden");
   $("passwordGroup").classList.remove("hidden");
-
-  $("email").required = false;
-  $("password").required = true;
-
-  $("email").disabled = true;
-  $("password").disabled = false;
-  $("password").value = "";
-  $("password").placeholder = "New password";
-  $("password").autocomplete = "new-password";
-
+  $("email").required=false;
+  $("password").required=true;
+  $("email").disabled=true;
+  $("password").disabled=false;
+  $("password").value="";
+  $("password").placeholder="New password";
+  $("password").autocomplete="new-password";
   $("switchMode").classList.add("hidden");
   $("forgotButton").classList.add("hidden");
-  $("authSubmit").textContent = "UPDATE PASSWORD";
-  $("authSubmit").disabled = false;
-  $("authOverlay").style.display = "flex";
+  $("authSubmit").textContent="UPDATE PASSWORD";
+  $("authSubmit").disabled=false;
+  $("authOverlay").style.display="flex";
 }
 
-$("accountButton").addEventListener("click", async () => {
-  if (currentUser) {
-    $("dashboard").scrollIntoView({behavior:"smooth"});
-  } else {
-    openAuth("signin");
-  }
+$("accountButton").addEventListener("click",()=>{
+  if(currentUser) $("dashboard").scrollIntoView({behavior:"smooth"});
+  else openAuth("signin");
 });
-
-$("sellerButton").addEventListener("click", async () => {
-  if (!currentUser) {
-    openAuth("signup");
-    return;
-  }
-  $("dashboard").scrollIntoView({behavior:"smooth"});
+$("sellerButton").addEventListener("click",()=>{
+  if(!currentUser) openAuth("signup");
+  else $("dashboard").scrollIntoView({behavior:"smooth"});
 });
-
-$("closeAuth").addEventListener("click", () => {
-  $("authOverlay").style.display = "none";
+$("closeAuth").addEventListener("click",()=>$("authOverlay").style.display="none");
+$("switchMode").addEventListener("click",()=>{
+  if(authMode==="recovery"||authMode==="updated") openAuth("signin");
+  else openAuth(authMode==="signup"?"signin":"signup");
 });
+$("forgotButton").addEventListener("click",openRecovery);
 
-$("switchMode").addEventListener("click", () => {
-  if (authMode === "recovery" || authMode === "updated") {
-    openAuth("signin");
-  } else {
-    openAuth(authMode === "signup" ? "signin" : "signup");
-  }
-});
-
-$("forgotButton").addEventListener("click", openRecovery);
-
-$("authForm").addEventListener("submit", async event => {
+$("authForm").addEventListener("submit",async event=>{
   event.preventDefault();
-
-  const modeAtSubmit = authMode;
-  const email = $("email").value.trim();
-  const password = $("password").value;
-  const button = $("authSubmit");
-
-  if (modeAtSubmit === "update" && password.length < 6) {
-    message("authNotice", "Your password must contain at least 6 characters.");
+  const modeAtSubmit=authMode;
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const button=$("authSubmit");
+  if(modeAtSubmit==="update"&&password.length<6){
+    message("authNotice","Your password must contain at least 6 characters.");
     return;
   }
-
-  button.disabled = true;
-  button.textContent = "PLEASE WAIT...";
-  $("authNotice").textContent = "";
-
-  try {
-    if (modeAtSubmit === "recovery") {
-      const {error} = await db.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
+  button.disabled=true;
+  button.textContent="PLEASE WAIT...";
+  $("authNotice").textContent="";
+  try{
+    if(modeAtSubmit==="recovery"){
+      const {error}=await db.auth.resetPasswordForEmail(email,{
+        redirectTo:window.location.origin+window.location.pathname
       });
-
-      if (error) throw error;
-
-      $("authNotice").textContent = "If an account exists for this email, a password reset link has been sent. Check your inbox.";
+      if(error)throw error;
+      message("authNotice","If an account exists for this email, a password reset link has been sent. Check your inbox.");
       return;
     }
-
-    if (modeAtSubmit === "update") {
-      const {data:sessionData, error:sessionError} = await db.auth.getSession();
-
-      if (sessionError) throw sessionError;
-
-      if (!sessionData.session) {
-        throw new Error("Your reset session has expired. Please request a new password reset email.");
-      }
-
-      const {error} = await db.auth.updateUser({password});
-
-      if (error) throw error;
-
-      $("authNotice").textContent = "SUCCESS! Your password has been updated. You can now sign in with your new password.";
-      $("password").value = "";
-      $("password").required = false;
-      $("password").disabled = true;
-      $("authSubmit").textContent = "PASSWORD UPDATED";
+    if(modeAtSubmit==="update"){
+      const {data:sessionData,error:sessionError}=await db.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(!sessionData.session)throw new Error("Your reset session has expired. Please request a new reset email.");
+      const {error}=await db.auth.updateUser({password});
+      if(error)throw error;
+      message("authNotice","SUCCESS! Your password has been updated.");
+      $("password").value="";
+      $("password").required=false;
+      $("password").disabled=true;
+      $("authSubmit").textContent="PASSWORD UPDATED";
       $("switchMode").classList.remove("hidden");
-      $("switchMode").textContent = "GO TO SIGN IN";
-      authMode = "updated";
+      $("switchMode").textContent="GO TO SIGN IN";
+      authMode="updated";
       return;
     }
-
-    if (modeAtSubmit === "updated") {
-      openAuth("signin");
-      return;
-    }
-
-    if (modeAtSubmit === "signup") {
-      const {data, error} = await db.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: window.location.origin + window.location.pathname
-        }
+    if(modeAtSubmit==="signup"){
+      const {data,error}=await db.auth.signUp({
+        email,password,
+        options:{emailRedirectTo:window.location.origin+window.location.pathname}
       });
-
-      if (error) throw error;
-
-      $("authNotice").textContent = data.session
-        ? "Account created. You are signed in."
-        : "Account created. Check your email to confirm your account, then sign in.";
-
-      if (data.session) {
-        $("authOverlay").style.display = "none";
+      if(error)throw error;
+      message("authNotice",data.session?"Account created. You are signed in.":"Account created. Check your email to confirm your account, then sign in.");
+      if(data.session){
+        $("authOverlay").style.display="none";
         await refreshAccount();
       }
-    } else {
-      const {error} = await db.auth.signInWithPassword({email,password});
-      if (error) throw error;
-      $("authOverlay").style.display = "none";
+    }else{
+      const {error}=await db.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      $("authOverlay").style.display="none";
       await refreshAccount();
     }
-  } catch (error) {
-    $("authNotice").textContent = error.message || "Something went wrong.";
-  } finally {
-    button.disabled = false;
-
-    if (authMode === "recovery") {
-      button.textContent = "SEND RESET LINK";
-    } else if (authMode === "update") {
-      button.textContent = "UPDATE PASSWORD";
-    } else if (authMode === "signup") {
-      button.textContent = "CREATE ACCOUNT";
-    } else if (authMode === "signin") {
-      button.textContent = "SIGN IN";
-    } else if (authMode === "updated") {
-      button.textContent = "PASSWORD UPDATED";
-      button.disabled = true;
-    }
+  }catch(error){
+    message("authNotice",error.message||"Something went wrong.");
+  }finally{
+    button.disabled=false;
+    if(authMode==="recovery")button.textContent="SEND RESET LINK";
+    else if(authMode==="update")button.textContent="UPDATE PASSWORD";
+    else if(authMode==="signup")button.textContent="CREATE ACCOUNT";
+    else if(authMode==="signin")button.textContent="SIGN IN";
+    else if(authMode==="updated"){button.textContent="PASSWORD UPDATED";button.disabled=true;}
   }
 });
 
-async function refreshAccount() {
-  const {data:{session}} = await db.auth.getSession();
-  currentUser = session ? session.user : null;
-  currentRole = null;
-
-  $("dashboard").style.display = currentUser ? "block" : "none";
+async function refreshAccount(){
+  const {data:{session}}=await db.auth.getSession();
+  currentUser=session?session.user:null;
+  currentRole=null;
+  $("dashboard").style.display=currentUser?"block":"none";
   $("buyerArea").classList.add("hidden");
   $("sellerArea").classList.add("hidden");
   $("adminArea").classList.add("hidden");
-
-  if (!currentUser) {
-    $("accountButton").textContent = "MY ACCOUNT";
-    return;
-  }
-
-  $("accountButton").textContent = "MY ACCOUNT";
-  message("accountEmail", "Signed in as: " + currentUser.email);
-
-  const {data:profile, error} = await db
-    .from("profiles")
-    .select("role")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if (error || !profile) {
-    message("accountRole", "Unable to load account permissions. Please refresh.");
-    return;
-  }
-
-  currentRole = profile.role;
-  message("accountRole", "Account type: " + currentRole.toUpperCase());
-
-  if (currentRole === "admin") {
-    message("dashboardTitle", "OWNER CONTROL PANEL");
+  if(!currentUser){$("accountButton").textContent="MY ACCOUNT";return;}
+  $("accountButton").textContent="MY ACCOUNT";
+  message("accountEmail","Signed in as: "+currentUser.email);
+  const {data:profile,error}=await db.from("profiles").select("role").eq("id",currentUser.id).maybeSingle();
+  if(error||!profile){message("accountRole","Unable to load account permissions. Please refresh.");return;}
+  currentRole=profile.role;
+  message("accountRole","Account type: "+currentRole.toUpperCase());
+  if(currentRole==="admin"){
+    message("dashboardTitle","OWNER CONTROL PANEL");
     $("adminArea").classList.remove("hidden");
     await loadAdminProducts();
-  } else if (currentRole === "seller") {
-    message("dashboardTitle", "SELLER DASHBOARD");
+  }else if(currentRole==="seller"){
+    message("dashboardTitle","SELLER DASHBOARD");
     $("sellerArea").classList.remove("hidden");
     await loadSellerProducts();
-  } else {
-    message("dashboardTitle", "MY ACCOUNT");
+  }else{
+    message("dashboardTitle","MY ACCOUNT");
     $("buyerArea").classList.remove("hidden");
   }
 }
 
-$("becomeSeller").addEventListener("click", async () => {
-  const button = $("becomeSeller");
-  button.disabled = true;
-  button.textContent = "PLEASE WAIT...";
-
-  const {error} = await db.rpc("become_seller");
-
-  if (error) {
-    alert("Unable to activate seller account: " + error.message);
-  } else {
-    alert("Your seller account is now active.");
-  }
-
-  button.disabled = false;
-  button.textContent = "ACTIVATE SELLER ACCOUNT";
+$("becomeSeller").addEventListener("click",async()=>{
+  const button=$("becomeSeller");
+  button.disabled=true;
+  button.textContent="PLEASE WAIT...";
+  const {error}=await db.rpc("become_seller");
+  if(error)alert("Unable to activate seller account: "+error.message);
+  else alert("Your seller account is now active.");
+  button.disabled=false;
+  button.textContent="ACTIVATE SELLER ACCOUNT";
   await refreshAccount();
 });
 
-$("productForm").addEventListener("submit", async event => {
+$("productForm").addEventListener("submit",async event=>{
   event.preventDefault();
-
-  if (!currentUser || !["seller","admin"].includes(currentRole)) {
-    alert("Only sellers can upload products.");
-    return;
+  if(!currentUser||!["seller","admin"].includes(currentRole)){
+    alert("Only sellers can upload products.");return;
   }
-
-  const file = $("productFile").files[0];
-  if (!file) {
-    message("uploadNotice", "Please choose a digital file.");
-    return;
-  }
-
-  const button = $("uploadButton");
-  button.disabled = true;
-  button.textContent = "UPLOADING...";
-  message("uploadNotice", "Uploading your file securely...");
-
-  let filePath = null;
-
-  try {
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const uniqueId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2));
-    filePath = currentUser.id + "/" + uniqueId + "/" + safeName;
-
-    const {error:uploadError} = await db.storage
-      .from("product-files")
-      .upload(filePath, file, {upsert:false});
-
-    if (uploadError) throw uploadError;
-
-    const {error:insertError} = await db
-      .from("products")
-      .insert({
-        seller_id: currentUser.id,
-        name: $("productName").value.trim(),
-        description: $("productDescription").value.trim(),
-        category: $("productCategory").value,
-        price: Number($("productPrice").value),
-        currency: "USDT",
-        file_path: filePath,
-        status: "draft",
-        rejection_reason: null
-      });
-
-    if (insertError) {
+  const file=$("productFile").files[0];
+  if(!file){message("uploadNotice","Please choose a digital file.");return;}
+  const button=$("uploadButton");
+  button.disabled=true;
+  button.textContent="UPLOADING...";
+  message("uploadNotice","Uploading your file securely...");
+  let filePath=null;
+  try{
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const uniqueId=crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2);
+    filePath=currentUser.id+"/"+uniqueId+"/"+safeName;
+    const {error:uploadError}=await db.storage.from("product-files").upload(filePath,file,{upsert:false});
+    if(uploadError)throw uploadError;
+    const {error:insertError}=await db.from("products").insert({
+      seller_id:currentUser.id,
+      name:$("productName").value.trim(),
+      description:$("productDescription").value.trim(),
+      category:$("productCategory").value,
+      price:Number($("productPrice").value),
+      currency:"USDT",
+      file_path:filePath,
+      status:"draft",
+      rejection_reason:null
+    });
+    if(insertError){
       await db.storage.from("product-files").remove([filePath]);
       throw insertError;
     }
-
     $("productForm").reset();
-    message("uploadNotice", "Product submitted successfully. It is waiting for owner approval.");
+    message("uploadNotice","Product submitted successfully. It is waiting for owner approval.");
     await loadSellerProducts();
-
-  } catch (error) {
-    message("uploadNotice", "Upload failed: " + (error.message || "Please try again."));
-  } finally {
-    button.disabled = false;
-    button.textContent = "UPLOAD PRODUCT";
+  }catch(error){
+    message("uploadNotice","Upload failed: "+(error.message||"Please try again."));
+  }finally{
+    button.disabled=false;
+    button.textContent="UPLOAD PRODUCT";
   }
 });
 
-async function loadSellerProducts() {
-  const {data,error} = await db
-    .from("products")
+async function loadSellerProducts(){
+  const {data,error}=await db.from("products")
     .select("id,name,category,price,currency,status,file_path,rejection_reason")
-    .eq("seller_id", currentUser.id)
-    .order("created_at", {ascending:false});
-
-  if (error) {
-    $("sellerProducts").textContent = "Unable to load your products.";
-    return;
-  }
-
+    .eq("seller_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){$("sellerProducts").textContent="Unable to load your products.";return;}
   $("sellerProducts").replaceChildren();
-
-  if (!data || !data.length) {
-    $("sellerProducts").textContent = "You have not uploaded any products yet.";
-    return;
-  }
-
-  data.forEach(p => {
-    const row = document.createElement("div");
-    row.className = "product-row";
-
-    const info = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = p.name;
-
-    const status = document.createElement("p");
-    status.className = "muted";
-    status.textContent = p.category + " · " + p.price + " USDT · " +
-      (p.rejection_reason ? "REJECTED" : p.status.toUpperCase());
-
+  if(!data||!data.length){$("sellerProducts").textContent="You have not uploaded any products yet.";return;}
+  data.forEach(p=>{
+    const row=document.createElement("div");row.className="product-row";
+    const info=document.createElement("div");
+    const title=document.createElement("strong");title.textContent=p.name;
+    const status=document.createElement("p");status.className="muted";
+    status.textContent=p.category+" · "+p.price+" USDT · "+(p.rejection_reason?"REJECTED":p.status.toUpperCase());
     info.append(title,status);
-
-    if (p.rejection_reason) {
-      const reason = document.createElement("p");
-      reason.className = "status-rejected";
-      reason.textContent = "Owner feedback: " + p.rejection_reason;
-      info.appendChild(reason);
+    if(p.rejection_reason){
+      const reason=document.createElement("p");reason.className="status-rejected";
+      reason.textContent="Owner feedback: "+p.rejection_reason;info.appendChild(reason);
     }
-
     row.append(info);
-
-    if (p.status === "draft") {
-      row.append(makeButton("DELETE DRAFT","small-btn danger",() => deleteDraft(p.id,p.file_path)));
-    }
-
+    if(p.status==="draft")row.append(makeButton("DELETE DRAFT","small-btn danger",()=>deleteDraft(p.id,p.file_path)));
     $("sellerProducts").appendChild(row);
   });
 }
 
-async function deleteDraft(id,path) {
-  if (!confirm("Delete this draft and its uploaded file?")) return;
-
-  const {error} = await db.from("products").delete().eq("id",id);
-  if (error) {
-    alert("Unable to delete product: " + error.message);
-    return;
-  }
-
-  if (path) {
-    await db.storage.from("product-files").remove([path]);
-  }
-
+async function deleteDraft(id,path){
+  if(!confirm("Delete this draft and its uploaded file?"))return;
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error){alert("Unable to delete product: "+error.message);return;}
+  if(path)await db.storage.from("product-files").remove([path]);
   await loadSellerProducts();
 }
 
-async function loadAdminProducts() {
-  const {data,error} = await db
-    .from("products")
+async function loadAdminProducts(){
+  const {data,error}=await db.from("products")
     .select("id,name,description,category,price,currency,status,seller_id,created_at,rejection_reason")
     .order("created_at",{ascending:false});
-
-  if (error) {
-    $("adminProducts").textContent = "Unable to load products: " + error.message;
-    return;
-  }
-
+  if(error){$("adminProducts").textContent="Unable to load products: "+error.message;return;}
   $("adminProducts").replaceChildren();
-
-  if (!data || !data.length) {
-    $("adminProducts").textContent = "No seller submissions yet.";
-    return;
-  }
-
-  data.forEach(p => {
-    const row = document.createElement("div");
-    row.className = "product-row";
-
-    const info = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = p.name;
-
-    const detail = document.createElement("p");
-    detail.className = "muted";
-    detail.textContent = p.category + " · " + p.price + " USDT · " +
-      (p.rejection_reason ? "REJECTED" : p.status.toUpperCase());
-
-    const seller = document.createElement("p");
-    seller.className = "muted";
-    seller.textContent = "Seller ID: " + p.seller_id;
-
-    info.append(title,detail,seller);
-    row.append(info);
-
-    row.append(makeButton("VIEW DETAILS","small-btn",() => openAdminDetails(p)));
-
-    if (p.status === "draft" && !p.rejection_reason) {
-      row.append(makeButton("APPROVE & PUBLISH","small-btn approve",() => publishProduct(p.id)));
-      row.append(makeButton("REJECT","small-btn danger",() => rejectProduct(p.id)));
-    } else if (p.status === "draft" && p.rejection_reason) {
-      row.append(makeButton("APPROVE & PUBLISH","small-btn approve",() => publishProduct(p.id)));
-      row.append(makeButton("EDIT REJECTION","small-btn",() => rejectProduct(p.id)));
-    } else {
-      const published = document.createElement("span");
-      published.className = "category";
-      published.textContent = "LIVE";
-      row.append(published);
+  if(!data||!data.length){$("adminProducts").textContent="No seller submissions yet.";return;}
+  data.forEach(p=>{
+    const row=document.createElement("div");row.className="product-row";
+    const info=document.createElement("div");
+    const title=document.createElement("strong");title.textContent=p.name;
+    const detail=document.createElement("p");detail.className="muted";
+    detail.textContent=p.category+" · "+p.price+" USDT · "+(p.rejection_reason?"REJECTED":p.status.toUpperCase());
+    const seller=document.createElement("p");seller.className="muted";seller.textContent="Seller ID: "+p.seller_id;
+    info.append(title,detail,seller);row.append(info);
+    row.append(makeButton("VIEW DETAILS","small-btn",()=>openAdminDetails(p)));
+    if(p.status==="draft"){
+      row.append(makeButton("APPROVE & PUBLISH","small-btn approve",()=>publishProduct(p.id)));
+      row.append(makeButton(p.rejection_reason?"EDIT REJECTION":"REJECT","small-btn danger",()=>rejectProduct(p.id)));
+    }else{
+      const published=document.createElement("span");published.className="category";published.textContent="LIVE";row.append(published);
     }
-
     $("adminProducts").appendChild(row);
   });
 }
 
-function openAdminDetails(p) {
+function openAdminDetails(p){
   openProductDetails(p);
-  $("detailInfo").textContent =
-    "Product ID: " + p.id +
-    "\nSeller ID: " + p.seller_id +
-    "\nStatus: " + (p.rejection_reason ? "REJECTED" : p.status.toUpperCase()) +
-    "\nSubmitted: " + new Date(p.created_at).toLocaleString();
-
-  if (p.rejection_reason) {
-    $("detailInfo").textContent += "\nRejection reason: " + p.rejection_reason;
-  }
+  $("detailInfo").textContent="Product ID: "+p.id+"\nSeller ID: "+p.seller_id+"\nStatus: "+(p.rejection_reason?"REJECTED":p.status.toUpperCase())+"\nSubmitted: "+new Date(p.created_at).toLocaleString();
+  $("buyButton").classList.add("hidden");
+  if(p.rejection_reason)$("detailInfo").textContent+="\nRejection reason: "+p.rejection_reason;
 }
 
-async function rejectProduct(id) {
-  if (currentRole !== "admin") {
-    alert("Owner permission required.");
-    return;
-  }
-
-  const reason = prompt("Enter the reason for rejecting this product:");
-
-  if (reason === null) return;
-
-  if (!reason.trim()) {
-    alert("Please enter a rejection reason.");
-    return;
-  }
-
-  const {error} = await db
-    .from("products")
-    .update({
-      rejection_reason: reason.trim(),
-      updated_at: new Date().toISOString()
-    })
-    .eq("id",id)
-    .eq("status","draft");
-
-  if (error) {
-    alert("Unable to reject product: " + error.message);
-    return;
-  }
-
+async function rejectProduct(id){
+  if(currentRole!=="admin"){alert("Owner permission required.");return;}
+  const reason=prompt("Enter the reason for rejecting this product:");
+  if(reason===null)return;
+  if(!reason.trim()){alert("Please enter a rejection reason.");return;}
+  const {error}=await db.from("products").update({
+    rejection_reason:reason.trim(),updated_at:new Date().toISOString()
+  }).eq("id",id).eq("status","draft");
+  if(error){alert("Unable to reject product: "+error.message);return;}
   alert("Product rejection saved.");
   await loadAdminProducts();
 }
 
-async function publishProduct(id) {
-  if (currentRole !== "admin") {
-    alert("Owner permission required.");
-    return;
-  }
-
-  if (!confirm("Publish this product to the public marketplace?")) return;
-
-  const {error} = await db
-    .from("products")
-    .update({
-      status: "published",
-      rejection_reason: null,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id",id);
-
-  if (error) {
-    alert("Unable to publish product: " + error.message);
-    return;
-  }
-
+async function publishProduct(id){
+  if(currentRole!=="admin"){alert("Owner permission required.");return;}
+  if(!confirm("Publish this product to the public marketplace?"))return;
+  const {error}=await db.from("products").update({
+    status:"published",rejection_reason:null,updated_at:new Date().toISOString()
+  }).eq("id",id);
+  if(error){alert("Unable to publish product: "+error.message);return;}
   alert("Product published successfully.");
   await loadAdminProducts();
   await loadProducts();
 }
 
-$("logoutButton").addEventListener("click", async () => {
-  const {error} = await db.auth.signOut();
-  if (error) {
-    alert(error.message);
-    return;
-  }
-  currentUser = null;
-  currentRole = null;
+$("logoutButton").addEventListener("click",async()=>{
+  const {error}=await db.auth.signOut();
+  if(error){alert(error.message);return;}
+  currentUser=null;currentRole=null;
   await refreshAccount();
 });
 
 $("search").addEventListener("input",renderProducts);
 
-db.auth.onAuthStateChange((event) => {
-  if (event === "PASSWORD_RECOVERY") {
-    setTimeout(() => {
-      openNewPassword();
-    }, 0);
+db.auth.onAuthStateChange(event=>{
+  if(event==="PASSWORD_RECOVERY"){
+    setTimeout(()=>openNewPassword(),0);
     return;
   }
-
-  setTimeout(async () => {
-    await refreshAccount();
-  }, 0);
+  setTimeout(async()=>{await refreshAccount();},0);
 });
 
 loadProducts();
