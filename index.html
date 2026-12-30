@@ -1,179 +1,187 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10100f">
-<title>THE DEAD DROP — Digital Goods</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+<title>THE DEAD DROP</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-:root {
-  --bg:#10100f;
-  --panel:#191917;
-  --line:#30302b;
-  --text:#f3f0e8;
-  --muted:#929087;
-  --accent:#ff6b35;
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090909;color:#f4f1e9;font-family:'Space Grotesk',sans-serif}
+header{height:75px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #242424}
+.logo{font-size:20px;font-weight:700;letter-spacing:2px}
+.logo span{color:#ff6435}
+nav a{color:#aaa;text-decoration:none;margin-left:25px;font-size:13px}
+nav a:hover{color:#ff6435}
+.hero{padding:100px 8% 75px;background:radial-gradient(ellipse at 80% 20%,#29150d 0%,#090909 55%)}
+.tag{color:#ff6435;font-size:11px;letter-spacing:3px;margin-bottom:25px}
+h1{font-size:clamp(43px,8vw,88px);line-height:1.02;max-width:850px;letter-spacing:-4px}
+h1 span{color:#ff6435}
+.hero p{color:#999;max-width:470px;line-height:1.8;margin-top:25px;font-size:14px}
+.section{padding:65px 8%}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+h2{font-size:27px}
+.search{background:#151515;border:1px solid #333;padding:13px 16px;color:white;width:260px;max-width:100%;outline:none}
+.search:focus{border-color:#ff6435}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.filter{background:#151515;border:1px solid #292929;color:#aaa;padding:9px 17px;cursor:pointer;font-family:inherit}
+.filter.active,.filter:hover{background:#ff6435;color:#090909;border-color:#ff6435}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#111;border:1px solid #252525;transition:.25s;cursor:pointer}
+.card:hover{transform:translateY(-5px);border-color:#ff6435}
+.art{height:170px;background:linear-gradient(135deg,#24130e,#111);display:flex;align-items:center;justify-content:center;font-size:48px}
+.card-content{padding:20px}
+.category{font-size:10px;color:#ff6435;letter-spacing:2px;text-transform:uppercase}
+.card h3{font-size:18px;margin:10px 0}
+.card p{font-size:12px;color:#888;line-height:1.6;min-height:38px}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+.price{font-size:17px;font-weight:700}
+.details{color:#ff6435;font-size:12px}
+.empty{color:#888;padding:30px 0;display:none}
+.seller{margin:35px 8% 80px;padding:55px 35px;background:#17120f;border:1px solid #4a2619;text-align:center}
+.seller h2{font-size:32px}
+.seller p{color:#999;margin:15px auto 25px;max-width:480px;line-height:1.7;font-size:13px}
+.btn{background:#ff6435;color:#090909;padding:14px 24px;border:0;font-family:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:#ff8059}
+footer{padding:30px 8%;border-top:1px solid #252525;color:#666;font-size:11px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+#detail{display:none;position:fixed;inset:0;background:#000e;z-index:10;align-items:center;justify-content:center;padding:20px}
+.detail-box{background:#141414;border:1px solid #333;width:100%;max-width:550px;padding:30px;position:relative}
+.close{position:absolute;right:20px;top:15px;background:none;border:0;color:white;font-size:25px;cursor:pointer}
+.detail-art{font-size:65px;text-align:center;padding:35px;background:#21140f;margin:20px 0}
+.detail-box h2{margin:10px 0}
+.detail-box p{color:#999;line-height:1.8;font-size:13px;margin:15px 0}
+@media(max-width:600px){
+header{padding:0 5%}
+nav a{margin-left:12px;font-size:11px}
+.hero{padding:75px 6% 60px}
+h1{letter-spacing:-2px}
+.section{padding:50px 6%}
+.seller{margin:20px 6% 55px;padding:40px 20px}
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
-a{color:inherit;text-decoration:none}
-button,input{font:inherit}
-header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:sticky;top:0;background:#10100fee;backdrop-filter:blur(14px);z-index:5}
-.logo{font-family:'Space Grotesk';font-weight:700;letter-spacing:2px;font-size:18px}
-.logo span{color:var(--accent)}
-nav{display:flex;gap:30px;color:#c5c2b9;font-size:13px}
-nav a:hover{color:var(--accent)}
-.header-btn,.primary{background:var(--accent);color:#17120f;border:0;padding:12px 19px;font-weight:800;cursor:pointer}
-.header-btn{font-size:12px}
-.hero{padding:95px 7% 75px;max-width:1450px;margin:auto}
-.eyebrow{font-size:10px;letter-spacing:3px;color:var(--accent);font-weight:700}
-.hero h1{font-family:'Space Grotesk';font-size:clamp(48px,8vw,100px);line-height:.98;letter-spacing:-5px;max-width:900px;margin:25px 0}
-.hero h1 span{color:var(--accent)}
-.hero p{color:var(--muted);font-size:15px;line-height:1.8;max-width:470px}
-.hero-actions{display:flex;gap:13px;margin-top:30px;flex-wrap:wrap}
-.secondary{border:1px solid var(--line);background:transparent;color:var(--text);padding:12px 20px;cursor:pointer}
-.stats{display:flex;gap:50px;margin-top:70px;border-top:1px solid var(--line);padding-top:25px;flex-wrap:wrap}
-.stat strong{display:block;font-family:'Space Grotesk';font-size:23px}
-.stat small{color:var(--muted);font-size:11px}
-.market{padding:55px 7%;background:#151513;border-top:1px solid var(--line)}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
-h2{font-family:'Space Grotesk';font-size:32px;margin:10px 0}
-.search{background:#20201d;border:1px solid var(--line);padding:13px 16px;color:white;width:min(100%,290px);outline:none}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0}
-.cat{background:transparent;color:#aaa79d;border:1px solid var(--line);padding:9px 15px;cursor:pointer;font-size:12px}
-.cat.active,.cat:hover{border-color:var(--accent);color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
-.product{background:var(--panel);border:1px solid var(--line);min-width:0;transition:.2s}
-.product:hover{transform:translateY(-4px);border-color:#71604e}
-.art{height:190px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:54px;font-weight:700;position:relative;overflow:hidden}
-.art:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff25;transform:rotate(35deg)}
-.art.a{background:linear-gradient(135deg,#34312b,#171614)}
-.art.b{background:linear-gradient(135deg,#26352f,#131916)}
-.art.c{background:linear-gradient(135deg,#3b2926,#191414)}
-.art.d{background:linear-gradient(135deg,#282c3a,#15161d)}
-.art.e{background:linear-gradient(135deg,#393326,#191711)}
-.art.f{background:linear-gradient(135deg,#302b38,#17151c)}
-.product-info{padding:18px}
-.tag{font-size:9px;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase}
-.product h3{font-family:'Space Grotesk';font-size:17px;margin:9px 0}
-.product p{font-size:12px;color:var(--muted);line-height:1.6;min-height:38px}
-.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
-.price{font-weight:700}
-.buy{border:1px solid var(--line);background:transparent;color:var(--text);padding:8px 13px;font-size:11px;cursor:pointer}
-.buy:hover{background:var(--accent);color:#111;border-color:var(--accent)}
-.empty{display:none;color:var(--muted);padding:30px 0}
-.sell{padding:75px 7%;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
-.sell h2{font-size:38px;max-width:500px}
-.sell p{color:var(--muted);font-size:13px;line-height:1.7;max-width:450px}
-footer{border-top:1px solid var(--line);padding:25px 7%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px}
-.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:#111;padding:13px 20px;font-size:12px;font-weight:700;display:none;z-index:10;max-width:90%;text-align:center}
-@media(max-width:800px){nav{display:none}.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:70px}.hero h1{letter-spacing:-3px}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.art{height:170px}.stats{gap:25px}.section-head{align-items:start}.search{width:100%}.hero{padding-left:6%;padding-right:6%}.market,.sell{padding-left:6%;padding-right:6%}}
 </style>
 </head>
+
 <body>
+
 <header>
-  <a class="logo" href="#">THE DEAD<span> DROP</span></a>
-  <nav>
-    <a href="#market">Marketplace</a>
-    <a href="#categories">Categories</a>
-    <a href="#sell">For Sellers</a>
-  </nav>
-  <button class="header-btn" onclick="notify('Membership is coming soon.')">JOIN THE DROP ↗</button>
+<div class="logo">THE DEAD <span>DROP.</span></div>
+<nav>
+<a href="#market">MARKET</a>
+<a href="#sell">SELL</a>
+</nav>
 </header>
 
-<main>
 <section class="hero">
-  <div class="eyebrow">INDEPENDENT DIGITAL MARKETPLACE · EST. 2026</div>
-  <h1>THE INTERNET<br>HAS A <span>HIDDEN</span><br>INVENTORY.</h1>
-  <p>A new destination for independent digital creators. Discover useful tools, original work and digital goods from around the world.</p>
-  <div class="hero-actions">
-    <a class="primary" href="#market">EXPLORE MARKETPLACE ↗</a>
-    <a class="secondary" href="#sell">BECOME A SELLER</a>
-  </div>
-  <div class="stats">
-    <div class="stat"><strong>GLOBAL</strong><small>OPEN TO THE WORLD</small></div>
-    <div class="stat"><strong>5%</strong><small>PLANNED PLATFORM FEE</small></div>
-    <div class="stat"><strong>24/7</strong><small>DIGITAL ACCESS</small></div>
-  </div>
+<div class="tag">THE DIGITAL UNDERGROUND</div>
+<h1>THE INTERNET HAS A <span>HIDDEN INVENTORY.</span></h1>
+<p>A new destination for discovering and trading digital goods. Independent creators. Unique digital assets. One marketplace.</p>
 </section>
 
-<section class="market" id="market">
-  <div class="section-head">
-    <div><div class="eyebrow">THE COLLECTION</div><h2>Explore the drop.</h2></div>
-    <input class="search" id="search" placeholder="Search digital products..." oninput="filterProducts()">
-  </div>
-  <div class="categories" id="categories">
-    <button class="cat active" onclick="choose(this,'all')">ALL ITEMS</button>
-    <button class="cat" onclick="choose(this,'design')">DESIGN</button>
-    <button class="cat" onclick="choose(this,'software')">SOFTWARE</button>
-    <button class="cat" onclick="choose(this,'learning')">LEARNING</button>
-    <button class="cat" onclick="choose(this,'music')">MUSIC</button>
-  </div>
-  <div class="grid" id="grid">
-    <article class="product" data-category="design">
-      <div class="art a">01</div><div class="product-info"><div class="tag">DESIGN / TEMPLATE</div><h3>Visual Identity Kit</h3><p>A creative starter pack for building a distinctive brand.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
-    </article>
-    <article class="product" data-category="software">
-      <div class="art b">02</div><div class="product-info"><div class="tag">SOFTWARE / TOOLS</div><h3>Creator Toolkit</h3><p>Digital resources designed to simplify your workflow.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
-    </article>
-    <article class="product" data-category="learning">
-      <div class="art c">03</div><div class="product-info"><div class="tag">LEARNING / EBOOK</div><h3>The Independent Mind</h3><p>A digital guide for curious minds and lifelong learners.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
-    </article>
-    <article class="product" data-category="design">
-      <div class="art d">04</div><div class="product-info"><div class="tag">DESIGN / ASSETS</div><h3>Abstract Assets</h3><p>A collection of visual elements for creative projects.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
-    </article>
-    <article class="product" data-category="music">
-      <div class="art e">05</div><div class="product-info"><div class="tag">MUSIC / AUDIO</div><h3>Midnight Frequencies</h3><p>Original sounds and audio resources for creators.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
-    </article>
-    <article class="product" data-category="software">
-      <div class="art f">06</div><div class="product-info"><div class="tag">SOFTWARE / PRODUCTIVITY</div><h3>Focus System</h3><p>A digital organization system for your next big idea.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
-    </article>
-  </div>
-  <div class="empty" id="empty">No matching products found.</div>
+<section class="section" id="market">
+<div class="section-head">
+<h2>Explore the market.</h2>
+<input class="search" id="search" placeholder="Search products..." oninput="render()">
+</div>
+
+<div class="filters">
+<button class="filter active" onclick="setCategory('All',this)">ALL</button>
+<button class="filter" onclick="setCategory('Design',this)">DESIGN</button>
+<button class="filter" onclick="setCategory('Software',this)">SOFTWARE</button>
+<button class="filter" onclick="setCategory('Learning',this)">LEARNING</button>
+<button class="filter" onclick="setCategory('Music',this)">MUSIC</button>
+</div>
+
+<div class="grid" id="products"></div>
+<div class="empty" id="empty">No products found.</div>
 </section>
 
-<section class="sell" id="sell">
-  <div><div class="eyebrow">YOUR WORK. YOUR VALUE.</div><h2>Have something worth discovering?</h2><p>THE DEAD DROP is being built as a home for independent digital sellers. Bring your original digital products to a global audience.</p></div>
-  <button class="primary" onclick="notify('Seller registration is coming soon.')">SELL ON THE DROP ↗</button>
+<section class="seller" id="sell">
+<div class="tag">FOR CREATORS</div>
+<h2>Your work deserves a marketplace.</h2>
+<p>Have a digital product? THE DEAD DROP is being built to connect creators with buyers around the world.</p>
+<button class="btn" onclick="alert('Seller registration is coming soon.')">BECOME A SELLER</button>
 </section>
-</main>
 
 <footer>
-  <div class="logo">THE DEAD<span> DROP</span></div>
-  <div>INDEPENDENT DIGITAL GOODS · 2026</div>
-  <div>AN IDEA BECOMES A DROP.</div>
+<span>THE DEAD DROP © 2026</span>
+<span>A NEW DIGITAL MARKETPLACE.</span>
 </footer>
-<div class="notice" id="notice"></div>
+
+<div id="detail">
+<div class="detail-box">
+<button class="close" onclick="closeDetail()">×</button>
+<div class="detail-art" id="detailArt"></div>
+<div class="category" id="detailCategory"></div>
+<h2 id="detailName"></h2>
+<p id="detailDescription"></p>
+<div class="price" id="detailPrice"></div>
+<br>
+<button class="btn" onclick="alert('Purchases are not available yet.')">PURCHASE — COMING SOON</button>
+</div>
+</div>
 
 <script>
-let activeCategory='all';
-function choose(button,category){
-  activeCategory=category;
-  document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
-  filterProducts();
+const products = [
+{name:"Creative Design Bundle",category:"Design",price:"$12",icon:"◈",description:"A collection of creative design resources for designers and digital creators."},
+{name:"Premium Icon Collection",category:"Design",price:"$8",icon:"✳",description:"A curated collection of modern icons for your next creative project."},
+{name:"Developer Toolkit",category:"Software",price:"$19",icon:"⌘",description:"A collection of useful digital tools and resources for developers."},
+{name:"Digital Business Guide",category:"Learning",price:"$15",icon:"▤",description:"A practical digital guide for people building online businesses."},
+{name:"Sound Effects Pack",category:"Music",price:"$9",icon:"♫",description:"A digital collection of sound effects for creative projects."},
+{name:"Productivity Templates",category:"Learning",price:"$6",icon:"▦",description:"Digital templates designed to organize your everyday workflow."}
+];
+
+let currentCategory="All";
+
+function render(){
+const search=document.getElementById("search").value.toLowerCase();
+const filtered=products.filter(p=>
+(currentCategory==="All"||p.category===currentCategory)&&
+(p.name.toLowerCase().includes(search)||p.category.toLowerCase().includes(search))
+);
+
+document.getElementById("products").innerHTML=filtered.map(p=>`
+<div class="card" onclick="openDetail('${p.name}')">
+<div class="art">${p.icon}</div>
+<div class="card-content">
+<div class="category">${p.category}</div>
+<h3>${p.name}</h3>
+<p>${p.description}</p>
+<div class="card-bottom">
+<span class="price">${p.price}</span>
+<span class="details">VIEW DETAILS →</span>
+</div>
+</div>
+</div>
+`).join("");
+
+document.getElementById("empty").style.display=filtered.length?"none":"block";
 }
-function filterProducts(){
-  const query=document.getElementById('search').value.toLowerCase();
-  let count=0;
-  document.querySelectorAll('.product').forEach(card=>{
-    const matchCategory=activeCategory==='all'||card.dataset.category===activeCategory;
-    const matchText=card.innerText.toLowerCase().includes(query);
-    card.style.display=matchCategory&&matchText?'block':'none';
-    if(matchCategory&&matchText)count++;
-  });
-  document.getElementById('empty').style.display=count?'none':'block';
+
+function setCategory(category,button){
+currentCategory=category;
+document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+render();
 }
-function notify(message){
-  const box=document.getElementById('notice');
-  box.textContent=message;
-  box.style.display='block';
-  setTimeout(()=>box.style.display='none',2600);
+
+function openDetail(name){
+const p=products.find(x=>x.name===name);
+if(!p)return;
+document.getElementById("detailArt").textContent=p.icon;
+document.getElementById("detailCategory").textContent=p.category;
+document.getElementById("detailName").textContent=p.name;
+document.getElementById("detailDescription").textContent=p.description;
+document.getElementById("detailPrice").textContent=p.price;
+document.getElementById("detail").style.display="flex";
 }
+
+function closeDetail(){
+document.getElementById("detail").style.display="none";
+}
+
+render();
 </script>
+
 </body>
 </html>
