@@ -18,6 +18,7 @@ nav a:hover{color:#ff6435}
 button{font-family:inherit;cursor:pointer}
 .nav-btn,.btn{background:#ff6435;color:#090909;border:0;padding:12px 18px;font-weight:700}
 .btn:hover,.nav-btn:hover{background:#ff8059}
+button:disabled{opacity:.55;cursor:not-allowed}
 .hero{padding:100px 8% 75px;background:radial-gradient(ellipse at 80% 20%,#29150d 0%,#090909 55%)}
 .tag{color:#ff6435;font-size:11px;letter-spacing:3px;margin-bottom:20px}
 h1{font-size:clamp(43px,8vw,88px);line-height:1.02;max-width:850px;letter-spacing:-4px}
@@ -190,7 +191,7 @@ h1{letter-spacing:-2px}
 <button class="btn" id="authSubmit" type="submit">SIGN IN</button>
 </form>
 
-<button class="switch" id="switchMode">New here? Create an account</button>
+<button class="switch" id="switchMode" type="button">New here? Create an account</button>
 <div class="notice" id="authNotice"></div>
 </div>
 </div>
@@ -284,8 +285,15 @@ function openAuth(mode) {
   $("passwordGroup").classList.remove("hidden");
   $("switchMode").classList.remove("hidden");
   $("forgotButton").classList.remove("hidden");
+
+  // Restore normal form validation.
+  $("email").required = true;
   $("password").required = true;
+
+  $("email").disabled = false;
+  $("password").disabled = false;
   $("password").value = "";
+  $("password").placeholder = "Your password";
 
   $("authHeading").textContent = mode === "signup" ? "Create your account." : "Welcome back.";
   $("authDescription").textContent = mode === "signup"
@@ -293,6 +301,8 @@ function openAuth(mode) {
     : "Sign in to access your account.";
 
   $("authSubmit").textContent = mode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
+  $("authSubmit").disabled = false;
+
   $("switchMode").textContent = mode === "signup"
     ? "Already have an account? Sign in"
     : "New here? Create an account";
@@ -306,12 +316,17 @@ function openRecovery() {
   $("authNotice").textContent = "";
   $("authHeading").textContent = "Reset your password.";
   $("authDescription").textContent = "Enter your email address and we will send you a password reset link.";
+
   $("emailGroup").classList.remove("hidden");
   $("passwordGroup").classList.add("hidden");
+
+  $("email").required = true;
   $("password").required = false;
+
   $("switchMode").classList.remove("hidden");
   $("forgotButton").classList.add("hidden");
   $("authSubmit").textContent = "SEND RESET LINK";
+  $("authSubmit").disabled = false;
   $("switchMode").textContent = "Back to sign in";
   $("authOverlay").style.display = "flex";
 }
@@ -321,15 +336,24 @@ function openNewPassword() {
   $("authNotice").textContent = "";
   $("authHeading").textContent = "Choose a new password.";
   $("authDescription").textContent = "Enter your new password below.";
+
   $("emailGroup").classList.add("hidden");
   $("passwordGroup").classList.remove("hidden");
+
+  // IMPORTANT: A hidden required email field blocks form submission.
+  $("email").required = false;
   $("password").required = true;
+
+  $("email").disabled = true;
+  $("password").disabled = false;
   $("password").value = "";
   $("password").placeholder = "New password";
   $("password").autocomplete = "new-password";
+
   $("switchMode").classList.add("hidden");
   $("forgotButton").classList.add("hidden");
   $("authSubmit").textContent = "UPDATE PASSWORD";
+  $("authSubmit").disabled = false;
   $("authOverlay").style.display = "flex";
 }
 
@@ -354,7 +378,7 @@ $("closeAuth").addEventListener("click", () => {
 });
 
 $("switchMode").addEventListener("click", () => {
-  if (authMode === "recovery") {
+  if (authMode === "recovery" || authMode === "updated") {
     openAuth("signin");
   } else {
     openAuth(authMode === "signup" ? "signin" : "signup");
@@ -366,16 +390,22 @@ $("forgotButton").addEventListener("click", openRecovery);
 $("authForm").addEventListener("submit", async event => {
   event.preventDefault();
 
+  const modeAtSubmit = authMode;
   const email = $("email").value.trim();
   const password = $("password").value;
   const button = $("authSubmit");
+
+  if (modeAtSubmit === "update" && password.length < 6) {
+    message("authNotice", "Your password must contain at least 6 characters.");
+    return;
+  }
 
   button.disabled = true;
   button.textContent = "PLEASE WAIT...";
   $("authNotice").textContent = "";
 
   try {
-    if (authMode === "recovery") {
+    if (modeAtSubmit === "recovery") {
       const {error} = await db.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + window.location.pathname
       });
@@ -386,26 +416,36 @@ $("authForm").addEventListener("submit", async event => {
       return;
     }
 
-    if (authMode === "update") {
+    if (modeAtSubmit === "update") {
+      const {data:sessionData, error:sessionError} = await db.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      if (!sessionData.session) {
+        throw new Error("Your reset session has expired. Please request a new password reset email.");
+      }
+
       const {error} = await db.auth.updateUser({password});
 
       if (error) throw error;
 
-      $("authNotice").textContent = "Your password has been updated successfully. You can now sign in with your new password.";
+      $("authNotice").textContent = "SUCCESS! Your password has been updated. You can now sign in with your new password.";
       $("password").value = "";
+      $("password").required = false;
+      $("password").disabled = true;
       $("authSubmit").textContent = "PASSWORD UPDATED";
       $("switchMode").classList.remove("hidden");
-      $("switchMode").textContent = "Go to sign in";
+      $("switchMode").textContent = "GO TO SIGN IN";
       authMode = "updated";
       return;
     }
 
-    if (authMode === "updated") {
+    if (modeAtSubmit === "updated") {
       openAuth("signin");
       return;
     }
 
-    if (authMode === "signup") {
+    if (modeAtSubmit === "signup") {
       const {data, error} = await db.auth.signUp({
         email,
         password,
@@ -434,6 +474,7 @@ $("authForm").addEventListener("submit", async event => {
     $("authNotice").textContent = error.message || "Something went wrong.";
   } finally {
     button.disabled = false;
+
     if (authMode === "recovery") {
       button.textContent = "SEND RESET LINK";
     } else if (authMode === "update") {
@@ -718,12 +759,15 @@ $("logoutButton").addEventListener("click", async () => {
 $("search").addEventListener("input",renderProducts);
 
 db.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    setTimeout(() => {
+      openNewPassword();
+    }, 0);
+    return;
+  }
+
   setTimeout(async () => {
     await refreshAccount();
-
-    if (event === "PASSWORD_RECOVERY") {
-      openNewPassword();
-    }
   }, 0);
 });
 
