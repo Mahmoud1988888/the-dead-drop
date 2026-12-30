@@ -4,47 +4,176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THE DEAD DROP</title>
+<meta name="theme-color" content="#10100f">
+<title>THE DEAD DROP — Digital Goods</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #050505;
-  color: #eee;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  text-align: center;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#10100f;
+  --panel:#191917;
+  --line:#30302b;
+  --text:#f3f0e8;
+  --muted:#929087;
+  --accent:#ff6b35;
 }
-main { padding: 30px; max-width: 600px; }
-.tag { color: #777; letter-spacing: 5px; font-size: 11px; }
-h1 { font-size: clamp(38px, 10vw, 72px); letter-spacing: 7px; margin: 28px 0; }
-p { color: #888; line-height: 1.8; }
-button {
-  margin-top: 30px;
-  background: transparent;
-  color: #fff;
-  border: 1px solid #555;
-  padding: 16px 38px;
-  letter-spacing: 4px;
-  cursor: pointer;
-}
-button:hover { background: #eee; color: #000; }
-#message { margin-top: 35px; color: #aaa; }
-footer { position: fixed; bottom: 20px; color: #555; font-size: 10px; letter-spacing: 2px; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 7%;position:sticky;top:0;background:#10100fee;backdrop-filter:blur(14px);z-index:5}
+.logo{font-family:'Space Grotesk';font-weight:700;letter-spacing:2px;font-size:18px}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:30px;color:#c5c2b9;font-size:13px}
+nav a:hover{color:var(--accent)}
+.header-btn,.primary{background:var(--accent);color:#17120f;border:0;padding:12px 19px;font-weight:800;cursor:pointer}
+.header-btn{font-size:12px}
+.hero{padding:95px 7% 75px;max-width:1450px;margin:auto}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--accent);font-weight:700}
+.hero h1{font-family:'Space Grotesk';font-size:clamp(48px,8vw,100px);line-height:.98;letter-spacing:-5px;max-width:900px;margin:25px 0}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:15px;line-height:1.8;max-width:470px}
+.hero-actions{display:flex;gap:13px;margin-top:30px;flex-wrap:wrap}
+.secondary{border:1px solid var(--line);background:transparent;color:var(--text);padding:12px 20px;cursor:pointer}
+.stats{display:flex;gap:50px;margin-top:70px;border-top:1px solid var(--line);padding-top:25px;flex-wrap:wrap}
+.stat strong{display:block;font-family:'Space Grotesk';font-size:23px}
+.stat small{color:var(--muted);font-size:11px}
+.market{padding:55px 7%;background:#151513;border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+h2{font-family:'Space Grotesk';font-size:32px;margin:10px 0}
+.search{background:#20201d;border:1px solid var(--line);padding:13px 16px;color:white;width:min(100%,290px);outline:none}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0}
+.cat{background:transparent;color:#aaa79d;border:1px solid var(--line);padding:9px 15px;cursor:pointer;font-size:12px}
+.cat.active,.cat:hover{border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.product{background:var(--panel);border:1px solid var(--line);min-width:0;transition:.2s}
+.product:hover{transform:translateY(-4px);border-color:#71604e}
+.art{height:190px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-size:54px;font-weight:700;position:relative;overflow:hidden}
+.art:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff25;transform:rotate(35deg)}
+.art.a{background:linear-gradient(135deg,#34312b,#171614)}
+.art.b{background:linear-gradient(135deg,#26352f,#131916)}
+.art.c{background:linear-gradient(135deg,#3b2926,#191414)}
+.art.d{background:linear-gradient(135deg,#282c3a,#15161d)}
+.art.e{background:linear-gradient(135deg,#393326,#191711)}
+.art.f{background:linear-gradient(135deg,#302b38,#17151c)}
+.product-info{padding:18px}
+.tag{font-size:9px;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase}
+.product h3{font-family:'Space Grotesk';font-size:17px;margin:9px 0}
+.product p{font-size:12px;color:var(--muted);line-height:1.6;min-height:38px}
+.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.price{font-weight:700}
+.buy{border:1px solid var(--line);background:transparent;color:var(--text);padding:8px 13px;font-size:11px;cursor:pointer}
+.buy:hover{background:var(--accent);color:#111;border-color:var(--accent)}
+.empty{display:none;color:var(--muted);padding:30px 0}
+.sell{padding:75px 7%;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+.sell h2{font-size:38px;max-width:500px}
+.sell p{color:var(--muted);font-size:13px;line-height:1.7;max-width:450px}
+footer{border-top:1px solid var(--line);padding:25px 7%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:#111;padding:13px 20px;font-size:12px;font-weight:700;display:none;z-index:10;max-width:90%;text-align:center}
+@media(max-width:800px){nav{display:none}.grid{grid-template-columns:repeat(2,1fr)}.hero{padding-top:70px}.hero h1{letter-spacing:-3px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.art{height:170px}.stats{gap:25px}.section-head{align-items:start}.search{width:100%}.hero{padding-left:6%;padding-right:6%}.market,.sell{padding-left:6%;padding-right:6%}}
 </style>
 </head>
 <body>
+<header>
+  <a class="logo" href="#">THE DEAD<span> DROP</span></a>
+  <nav>
+    <a href="#market">Marketplace</a>
+    <a href="#categories">Categories</a>
+    <a href="#sell">For Sellers</a>
+  </nav>
+  <button class="header-btn" onclick="notify('Membership is coming soon.')">JOIN THE DROP ↗</button>
+</header>
+
 <main>
-  <div class="tag">ANONYMOUS DIGITAL MARKETPLACE</div>
-  <h1>THE DEAD DROP</h1>
-  <p>Discover a different side of the digital world.</p>
-  <button onclick="document.getElementById('message').textContent='THE DROP IS COMING. STAY TUNED.'">
-    ENTER
-  </button>
-  <div id="message"></div>
+<section class="hero">
+  <div class="eyebrow">INDEPENDENT DIGITAL MARKETPLACE · EST. 2026</div>
+  <h1>THE INTERNET<br>HAS A <span>HIDDEN</span><br>INVENTORY.</h1>
+  <p>A new destination for independent digital creators. Discover useful tools, original work and digital goods from around the world.</p>
+  <div class="hero-actions">
+    <a class="primary" href="#market">EXPLORE MARKETPLACE ↗</a>
+    <a class="secondary" href="#sell">BECOME A SELLER</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong>GLOBAL</strong><small>OPEN TO THE WORLD</small></div>
+    <div class="stat"><strong>5%</strong><small>PLANNED PLATFORM FEE</small></div>
+    <div class="stat"><strong>24/7</strong><small>DIGITAL ACCESS</small></div>
+  </div>
+</section>
+
+<section class="market" id="market">
+  <div class="section-head">
+    <div><div class="eyebrow">THE COLLECTION</div><h2>Explore the drop.</h2></div>
+    <input class="search" id="search" placeholder="Search digital products..." oninput="filterProducts()">
+  </div>
+  <div class="categories" id="categories">
+    <button class="cat active" onclick="choose(this,'all')">ALL ITEMS</button>
+    <button class="cat" onclick="choose(this,'design')">DESIGN</button>
+    <button class="cat" onclick="choose(this,'software')">SOFTWARE</button>
+    <button class="cat" onclick="choose(this,'learning')">LEARNING</button>
+    <button class="cat" onclick="choose(this,'music')">MUSIC</button>
+  </div>
+  <div class="grid" id="grid">
+    <article class="product" data-category="design">
+      <div class="art a">01</div><div class="product-info"><div class="tag">DESIGN / TEMPLATE</div><h3>Visual Identity Kit</h3><p>A creative starter pack for building a distinctive brand.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
+    </article>
+    <article class="product" data-category="software">
+      <div class="art b">02</div><div class="product-info"><div class="tag">SOFTWARE / TOOLS</div><h3>Creator Toolkit</h3><p>Digital resources designed to simplify your workflow.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
+    </article>
+    <article class="product" data-category="learning">
+      <div class="art c">03</div><div class="product-info"><div class="tag">LEARNING / EBOOK</div><h3>The Independent Mind</h3><p>A digital guide for curious minds and lifelong learners.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
+    </article>
+    <article class="product" data-category="design">
+      <div class="art d">04</div><div class="product-info"><div class="tag">DESIGN / ASSETS</div><h3>Abstract Assets</h3><p>A collection of visual elements for creative projects.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
+    </article>
+    <article class="product" data-category="music">
+      <div class="art e">05</div><div class="product-info"><div class="tag">MUSIC / AUDIO</div><h3>Midnight Frequencies</h3><p>Original sounds and audio resources for creators.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
+    </article>
+    <article class="product" data-category="software">
+      <div class="art f">06</div><div class="product-info"><div class="tag">SOFTWARE / PRODUCTIVITY</div><h3>Focus System</h3><p>A digital organization system for your next big idea.</p><div class="price-row"><span class="price">Coming soon</span><button class="buy" onclick="notify('Product purchases are coming soon.')">VIEW ITEM ↗</button></div></div>
+    </article>
+  </div>
+  <div class="empty" id="empty">No matching products found.</div>
+</section>
+
+<section class="sell" id="sell">
+  <div><div class="eyebrow">YOUR WORK. YOUR VALUE.</div><h2>Have something worth discovering?</h2><p>THE DEAD DROP is being built as a home for independent digital sellers. Bring your original digital products to a global audience.</p></div>
+  <button class="primary" onclick="notify('Seller registration is coming soon.')">SELL ON THE DROP ↗</button>
+</section>
 </main>
-<footer>INDEPENDENT DIGITAL MARKETPLACE</footer>
+
+<footer>
+  <div class="logo">THE DEAD<span> DROP</span></div>
+  <div>INDEPENDENT DIGITAL GOODS · 2026</div>
+  <div>AN IDEA BECOMES A DROP.</div>
+</footer>
+<div class="notice" id="notice"></div>
+
+<script>
+let activeCategory='all';
+function choose(button,category){
+  activeCategory=category;
+  document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  filterProducts();
+}
+function filterProducts(){
+  const query=document.getElementById('search').value.toLowerCase();
+  let count=0;
+  document.querySelectorAll('.product').forEach(card=>{
+    const matchCategory=activeCategory==='all'||card.dataset.category===activeCategory;
+    const matchText=card.innerText.toLowerCase().includes(query);
+    card.style.display=matchCategory&&matchText?'block':'none';
+    if(matchCategory&&matchText)count++;
+  });
+  document.getElementById('empty').style.display=count?'none':'block';
+}
+function notify(message){
+  const box=document.getElementById('notice');
+  box.textContent=message;
+  box.style.display='block';
+  setTimeout(()=>box.style.display='none',2600);
+}
+</script>
 </body>
 </html>
